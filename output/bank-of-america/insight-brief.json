@@ -1,0 +1,19 @@
+{
+  "company": "Bank of America",
+  "slug": "bank-of-america",
+  "headlineStat": "36% of Bank of America's work is augmentable",
+  "layers": {
+    "market": "Bank of America is running a risk-first strategy: risk management is its single biggest skill shift (+14.0pp to 31.1% of postings) and it over-indexes the US financial-services market by +15.7pp on risk. JPMorgan is running an AI-first strategy, with combined AI+ML hiring roughly 5x Bank of America's (directional, single-company comparison). Both can win; the open question is whether the workforce can execute the strategy on paper.",
+    "work": "Scored output from the TechWolf Work Intelligence Index across 100,000 investigated jobs. Stanford Human Agency Scale task split: Human 63.6%, Augmentable 36.0%, Automatable 0.4%. Jobs transformed 36.4%; upskilling opportunity 79.9%. Most AI-exposed roles cluster in Risk Management and analytics: Quantitative Analyst (47.6% augmentable), Market Risk Analyst, and Fraud Analyst. The pattern is augment-and-redeploy, not replace.",
+    "skills": "Public data shows what Bank of America hires for and what AI does to the work. It cannot show what the workforce actually knows versus what the risk-first strategy now needs. That gap is invisible from public data and is what Skills Intelligence maps. It is the reason to talk."
+  },
+  "ctas": [
+    "See Bank of America's Work Intelligence score (account page)",
+    "Let's talk skills - book the conversation"
+  ],
+  "sources": {
+    "market": "data/bank-of-america-market-intelligence.md",
+    "work": "data/bank-of-america-work-intelligence.md"
+  },
+  "generatedAt": "2026-06-17T14:52:00.000Z"
+}

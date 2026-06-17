@@ -1,0 +1,26 @@
+{
+  "company": "Bank of America",
+  "generatedAt": "2026-06-17T14:52:00.000Z",
+  "errorCount": 0,
+  "warnCount": 0,
+  "flags": [
+    {
+      "rule": "directional-label",
+      "severity": "info",
+      "message": "Nuance review: the two market hooks (risk +15.7pp over market; JPMorgan ~5x AI+ML) both carry an inline 'directional' label, satisfying thin-sample claim discipline in both email and account page.",
+      "fix": "None needed - already labelled directional."
+    },
+    {
+      "rule": "index-traceability",
+      "severity": "info",
+      "message": "Nuance review: all automate/augment/human figures (63.6% human, 36.0% augmentable, 0.4% automatable, 47.6% augmentable for Quantitative Analyst) trace to data/bank-of-america-work-intelligence.md and are cited as Work Intelligence Index output (Stanford Human Agency Scale), not inferred.",
+      "fix": "None needed - traceable and cited."
+    },
+    {
+      "rule": "scorecard-tone",
+      "severity": "info",
+      "message": "Nuance review: tone reads as curiosity not scorecard - 'both can win', 'the open question is whether the workforce can execute the strategy on paper'. No 'lagging' or doom framing. Augment-and-redeploy is the explicit frame.",
+      "fix": "None needed - on-brand."
+    }
+  ]
+}
