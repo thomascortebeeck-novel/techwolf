@@ -1,26 +1,52 @@
 {
   "company": "Bank of America",
-  "generatedAt": "2026-06-17T14:52:00.000Z",
+  "generatedAt": "2026-06-17T21:35:00.000Z",
   "errorCount": 0,
   "warnCount": 0,
+  "assets": {
+    "email": "output/bank-of-america/email.md",
+    "accountPage": "output/bank-of-america/account-page.html"
+  },
+  "linter": {
+    "email": { "errorCount": 0, "warnCount": 0, "flags": [] },
+    "accountPage": { "errorCount": 0, "warnCount": 0, "flags": [] }
+  },
   "flags": [
     {
       "rule": "directional-label",
       "severity": "info",
-      "message": "Nuance review: the two market hooks (risk +15.7pp over market; JPMorgan ~5x AI+ML) both carry an inline 'directional' label, satisfying thin-sample claim discipline in both email and account page.",
-      "fix": "None needed - already labelled directional."
+      "message": "Nuance review: all market comparisons (JPMorgan 5× AI+ML share; BoA compliance gap −6.0pp vs market; risk management +14.0pp) carry inline 'directional' labels in both assets. Claim discipline satisfied.",
+      "fix": "None needed."
     },
     {
       "rule": "index-traceability",
       "severity": "info",
-      "message": "Nuance review: all automate/augment/human figures (63.6% human, 36.0% augmentable, 0.4% automatable, 47.6% augmentable for Quantitative Analyst) trace to data/bank-of-america-work-intelligence.md and are cited as Work Intelligence Index output (Stanford Human Agency Scale), not inferred.",
-      "fix": "None needed - traceable and cited."
+      "message": "Nuance review: all automate/augment/human figures (63.6% human, 36.0% augmentable, 0.4% automatable; role-level breakdowns for Market Risk Analyst, Fraud Analyst, Data Engineer, Quantitative Analyst; department figures for Asset Management, Customer Service, Risk Management) cited as Work Intelligence Index output with Stanford Human Agency Scale attribution. No figures inferred from job postings.",
+      "fix": "None needed."
     },
     {
       "rule": "scorecard-tone",
       "severity": "info",
-      "message": "Nuance review: tone reads as curiosity not scorecard - 'both can win', 'the open question is whether the workforce can execute the strategy on paper'. No 'lagging' or doom framing. Augment-and-redeploy is the explicit frame.",
-      "fix": "None needed - on-brand."
+      "message": "Nuance review: tone is helpful curiosity throughout — 'two defensible bets', 'not a scorecard, a starting point', 'where Bank of America's people are already ahead of it'. No 'lagging', no doom, no fear-mongering. Augment-and-redeploy frame consistent. Redeployment opportunity named explicitly for Quantitative Analyst.",
+      "fix": "None needed."
+    },
+    {
+      "rule": "utm-attribution",
+      "severity": "info",
+      "message": "Nuance review: email carries two distinct UTM-tagged links — utm_content=wi-score-link (Work Intelligence score) and utm_content=insight-link (full analysis) — enabling per-link click attribution in the dashboard.",
+      "fix": "None needed."
+    },
+    {
+      "rule": "cta-structure",
+      "severity": "info",
+      "message": "Nuance review: email ends with a single primary CTA ('Book a conversation') pointing to /talk-to-us (120-point engagement signal). Account page omits the CTA button per template spec — interface injects the tracked button at serve time.",
+      "fix": "None needed."
+    },
+    {
+      "rule": "brand-voice",
+      "severity": "info",
+      "message": "Nuance review: no hype words found. Signature line used once ('Let's talk skills'). Stanford Human Agency Scale named. Skill Engine™ trademark used correctly. Plain declarative sentences throughout. No jargon-heavy passages.",
+      "fix": "None needed."
     }
   ]
 }
