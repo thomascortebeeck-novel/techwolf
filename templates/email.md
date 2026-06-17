@@ -16,6 +16,8 @@ Links carry UTM (the publish step sets utm_content per link). The primary link p
 
 **What AI actually does to your work.** <The WORK layer: the automate/augment/human split from the Work Intelligence Index — cite it as Index output.> [See Bank of America's Work Intelligence score](http://localhost:3000/account/<slug>?utm_source=email&utm_medium=nurture&utm_campaign=<slug>-acquisition&utm_content=wi-score-link)
 
+<The SKILLS layer transition. Optionally a second link to read the full analysis, with a distinct UTM:> [Read the full read-out](http://localhost:3000/account/<slug>?utm_source=email&utm_medium=nurture&utm_campaign=<slug>-acquisition&utm_content=insight-link)
+
 <The SKILLS layer: public data shows what they hire for and what AI does to the work — it cannot show what their people already know. That gap is the reason to talk.>
 
 **Let's talk skills.** <one clear next action — book the conversation.>

@@ -9,7 +9,7 @@ Produces the **Insight Brief** for one account. Governed by [ADR-0001](../../../
 
 ## Steps
 
-1. **Resolve the company.** Use the argument if given. Otherwise read the newest `output/*/request.json` (written by the acquisition form) and use its `company`. Compute the slug with the same rule as `lib/paths.mjs` (lowercase, non-alphanumeric → `-`).
+1. **Resolve the company.** Use the company given in the invocation (the orchestrator passes it explicitly when run headlessly via the local `claude` CLI — ADR-0008). Otherwise fall back to the newest webinar subscription in `data/subscriptions.json`. Compute the slug with the same rule as `lib/paths.mjs` (lowercase, non-alphanumeric → `-`).
 
 2. **Fetch Source 2 (Work Intelligence).** Run:
    ```

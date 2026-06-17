@@ -15,7 +15,7 @@ Prepares the approved email for sending. Governed by [ADR-0002](../../../docs/ad
    ```
    node scripts/build-email.mjs --company "<company>"
    ```
-   This reads `output/<slug>/email.md` and writes `output/<slug>/email.eml` (HTML body + inline image if a base PNG exists), and prints a **Gmail compose link** and a **mailto:** link, prefilled to `thomas.cortebeeck93@gmail.com`. The account link carries UTM (`utm_content=wi-score-link`).
+   This reads `output/<slug>/email.md` and writes `output/<slug>/email.eml`, and prints a **Gmail compose link** and a **mailto:** link prefilled to the **webinar subscriber's email** (from `data/subscriptions.json`; ADR-0009). The account link carries UTM (`utm_content=wi-score-link`). In the new flow the admin console runs this automatically on approval; this skill is the terminal equivalent.
 
 3. **Hand off to the human.** Report the `.eml` path + the compose links. State clearly: **the human presses send** (this AI must not send email by any means — it is an enforced rule). The interface `/publish/<slug>` page also shows these.
 

@@ -49,8 +49,16 @@ _Avoid_: deliverables, content, collateral.
 ### Engagement
 
 **Acquisition**:
-A lead captured via a form. The trigger that fires the account (1:1) skills. In the demo it is the operator typing a company name.
+A lead captured via the public **webinar signup** (company name + work email). The trigger that auto-fires analysis (ADR-0008). Creates a Subscription.
 _Avoid_: lead-gen, capture, signup.
+
+**Subscription**:
+The record created when a prospect registers for the webinar: `{company, email, webinar, subscribedAt, status}`. Listed in the Admin console; its `status` tracks the pipeline (subscribed → analysing → analysed → assets_building → assets_ready → approved → published).
+_Avoid_: lead, registration, signup record.
+
+**Admin console**:
+The operator's cockpit at `/admin` — the Subscription list, each account's Insight Brief, the approve-analysis / create-assets / review-assets / publish actions, and the dashboard. Distinct from the public webinar page.
+_Avoid_: backend, dashboard (the dashboard is one view inside it), panel.
 
 **Activation**:
 A lead reaching Strong intent (engagement score > 100) and being handed to sales. In the demo it is the captured "Let's talk" click.

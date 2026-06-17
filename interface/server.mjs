@@ -1,8 +1,9 @@
 // techwolf — Account Insight Engine: local web interface.
-// Per ADR-0004 this is a VIEW over the files the skills write; it never invokes skills.
-// Per ADR-0005 it makes NO AI/Anthropic API calls — pure local Node.
-// Per ADR-0002 "publish" prepares a ready-to-send email; a human sends it.
-// Per ADR-0006 publish is gated on output/<slug>/approved.json.
+// Two surfaces (ADR-0009): a PUBLIC webinar signup (Acquisition) and an ADMIN console.
+// The app orchestrates the AI skills via the local `claude` CLI (ADR-0008): a signup
+// auto-fires analysis; "create assets" fires asset generation. Both are non-blocking.
+// "Publish" PREPARES a ready-to-send email; a human transmits it (ADR-0002).
+// Asset approval is the human-in-the-loop gate over the tone review (ADR-0006).
 import express from "express";
 import fs from "node:fs";
 import path from "node:path";
@@ -11,6 +12,16 @@ import { fileURLToPath } from "node:url";
 import { marked } from "marked";
 import { paths, slugify, ROOT } from "../lib/paths.mjs";
 import { appendEvent, readEvents, bandFor } from "../lib/store.mjs";
+import {
+  addSubscription,
+  listWithStatus,
+  getSubscription,
+  getStatus,
+  setStatus,
+  STATUS,
+} from "../lib/subscriptions.mjs";
+import { runAnalyse, runAssets } from "../lib/orchestrator.mjs";
+import { buildEmail } from "../lib/email.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = process.env.PORT || 3000;
@@ -20,9 +31,7 @@ app.use(express.urlencoded({ extended: true }));
 
 // Static, read-only mounts.
 app.use("/static", express.static(path.join(__dirname, "public")));
-app.use("/output", express.static(path.join(ROOT, "output"))); // images, .eml reachable
-
-const RECIPIENT = "thomas.cortebeeck93@gmail.com";
+app.use("/output", express.static(path.join(ROOT, "output"))); // .eml, images reachable
 
 // ---------- helpers ----------
 
@@ -69,21 +78,36 @@ function existsSafe(p) {
   }
 }
 
-/** Resolve the display company name from request.json, falling back to de-slugified title case. */
+/** Display company name: prefer the subscription record, else de-slugify. */
 function companyName(slug) {
-  const req = readJsonSafe(path.join(paths.output(slug), "request.json"));
-  if (req && req.company) return req.company;
+  const sub = getSubscriptionSafe(slug);
+  if (sub && sub.company) return sub.company;
   return titleCaseFromSlug(slug);
 }
 
-/** First markdown heading text, or null. */
-function firstHeading(md) {
-  if (!md) return null;
-  const m = md.match(/^\s{0,3}#{1,6}\s+(.+?)\s*#*\s*$/m);
-  return m ? m[1].trim() : null;
+function getSubscriptionSafe(slug) {
+  try {
+    return getSubscription(slug);
+  } catch {
+    return null;
+  }
 }
 
-function page({ title, body, refresh = false }) {
+function getStatusSafe(slug) {
+  try {
+    return getStatus(slug);
+  } catch {
+    return { status: STATUS.SUBSCRIBED, updatedAt: null };
+  }
+}
+
+const WEBINAR_DEFAULT = "Make skills work: AI & your workforce";
+
+// ---------- branded page shell ----------
+
+function shell({ title, body, refresh = false, activeNav = "" }) {
+  const nav = (key, href, label) =>
+    `<a href="${href}"${activeNav === key ? ' class="active"' : ""}>${label}</a>`;
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -91,204 +115,413 @@ function page({ title, body, refresh = false }) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 ${refresh ? '<meta http-equiv="refresh" content="4">' : ""}
 <title>${esc(title)}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500;600;700&family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
 <header class="site-header">
-  <a class="brand" href="/">techwolf <span class="brand-sub">Account Insight Engine</span></a>
-  <nav><a href="/">Acquire</a><a href="/dashboard">Dashboard</a></nav>
+  <a class="brand" href="/">techwolf</a>
+  <nav class="site-nav">
+    ${nav("webinar", "/", "Webinar")}
+    ${nav("admin", "/admin", "Admin")}
+    ${nav("dashboard", "/dashboard", "Dashboard")}
+  </nav>
+  <a class="btn btn-pill nav-cta" href="/admin">Let's talk</a>
 </header>
 <main>
 ${body}
 </main>
-<footer class="site-footer">Local demo. View over files the skills write (ADR-0004). No AI API calls (ADR-0005).</footer>
+<footer class="site-footer">
+  <span class="footer-brand">techwolf</span>
+  <span class="footer-tag">The data layer for the AI era of work</span>
+</footer>
 </body>
 </html>`;
 }
 
-function waiting(message, hint) {
-  return `<div class="waiting">
-  <div class="spinner" aria-hidden="true"></div>
-  <p class="waiting-msg">${message}</p>
-  ${hint ? `<p class="hint">${hint}</p>` : ""}
-  <p class="hint muted">This page refreshes automatically.</p>
-</div>`;
+// ---------- status helpers ----------
+
+const STATUS_LABELS = {
+  subscribed: "Subscribed",
+  analysing: "Analysing",
+  analysed: "Analysed",
+  assets_building: "Building assets",
+  assets_ready: "Assets ready",
+  approved: "Approved",
+  published: "Published",
+  error: "Error",
+};
+
+function statusBadge(status) {
+  const s = String(status || "subscribed");
+  return `<span class="badge badge-${esc(s)}">${esc(STATUS_LABELS[s] || s)}</span>`;
 }
 
-function steps(slug, active) {
-  const items = [
-    ["acquire", "Acquire", "/"],
-    ["analysis", "Insight Brief", `/analysis/${slug}`],
-    ["review", "Review Asset Pack", `/review/${slug}`],
-    ["publish", "Publish", `/publish/${slug}`],
-  ];
-  return `<ol class="steps">${items
-    .map(
-      ([k, label, href]) =>
-        `<li class="${k === active ? "current" : ""}"><a href="${esc(href)}">${esc(label)}</a></li>`
-    )
-    .join("")}</ol>`;
+const STEPPER = [
+  { key: "subscribed", label: "Subscribed" },
+  { key: "analysing", label: "Analysing" },
+  { key: "analysed", label: "Brief ready" },
+  { key: "assets_building", label: "Building" },
+  { key: "assets_ready", label: "Assets ready" },
+  { key: "published", label: "Published" },
+];
+const STEP_ORDER = {
+  subscribed: 0,
+  analysing: 1,
+  analysed: 2,
+  assets_building: 3,
+  assets_ready: 4,
+  approved: 5,
+  published: 5,
+  error: -1,
+};
+
+function stepper(status) {
+  const idx = STEP_ORDER[status] ?? 0;
+  return `<ol class="stepper">${STEPPER.map((s, i) => {
+    const cls = i < idx ? "done" : i === idx ? "current" : "";
+    return `<li class="${cls}"><span class="dot"></span>${esc(s.label)}</li>`;
+  }).join("")}</ol>`;
 }
 
-// ---------- 1. GET / — Acquisition ----------
+// ============================================================
+// PUBLIC — webinar signup (Acquisition)
+// ============================================================
+
+// ---------- 1. GET / — webinar landing ----------
 app.get("/", (req, res) => {
   const body = `
 <section class="hero">
-  <h1>Acquire an account</h1>
-  <p class="lead">Capture a target company. Submitting fires <code>analyse-account</code> in your
-  Claude Code terminal, which writes the three-layer <strong>Insight Brief</strong> back to disk.
-  This interface is a view over those files — it does not run the skill itself.</p>
-  <form method="post" action="/acquire" class="card form">
-    <label for="company">Company name</label>
-    <input id="company" name="company" type="text" value="Bank of America" required autofocus>
-    <button type="submit">Acquire account</button>
-  </form>
-  <p class="hint">Per the demo spine: Acquisition (this form) leads to Activation (a captured
-  "Let's talk" click on the account page).</p>
+  <div class="hero-copy">
+    <p class="eyebrow">Live webinar</p>
+    <h1>What AI actually does to your workforce</h1>
+    <p class="subcopy">A 30-minute, evidence-led session on where the market is moving, what AI does
+    to the roles you're scaling, and the one question public data can't answer about your people.</p>
+    <ul class="hero-bullets">
+      <li><span class="check">&#10003;</span> Where the market is moving — and how your hiring compares</li>
+      <li><span class="check">&#10003;</span> What AI does to your roles: the automate / augment / human split</li>
+      <li><span class="check">&#10003;</span> The skills-gap question only your own data can answer</li>
+    </ul>
+  </div>
+  <div class="hero-card">
+    <form method="post" action="/subscribe" class="signup-form">
+      <p class="card-eyebrow">Save your seat</p>
+      <label for="company">Company name</label>
+      <input id="company" name="company" type="text" value="Bank of America" required>
+      <label for="email">Work email</label>
+      <input id="email" name="email" type="email" placeholder="you@company.com" required>
+      <input type="hidden" name="webinar" value="${esc(WEBINAR_DEFAULT)}">
+      <button type="submit" class="btn btn-pill btn-block">Save my seat</button>
+      <p class="card-fineprint">We'll send the joining link to your work email.</p>
+    </form>
+  </div>
 </section>`;
-  res.send(page({ title: "Acquire an account — techwolf", body }));
+  res.send(shell({ title: "Webinar — techwolf", body, activeNav: "webinar" }));
 });
 
-// ---------- 2. POST /acquire ----------
-app.post("/acquire", (req, res) => {
+// ---------- 2. POST /subscribe ----------
+app.post("/subscribe", (req, res) => {
   const company = (req.body.company || "").trim() || "Bank of America";
+  const email = (req.body.email || "").trim();
+  const webinar = (req.body.webinar || "").trim() || WEBINAR_DEFAULT;
   const slug = slugify(company);
   try {
-    const dir = paths.output(slug);
-    fs.mkdirSync(dir, { recursive: true });
-    const request = { company, slug, requestedAt: new Date().toISOString() };
-    fs.writeFileSync(path.join(dir, "request.json"), JSON.stringify(request, null, 2), "utf8");
+    addSubscription({ company, email, webinar });
+    runAnalyse(slug, company); // ADR-0008/0009: signup auto-fires analysis.
   } catch (err) {
-    return res
-      .status(500)
-      .send(page({ title: "Error", body: `<p class="error">Could not write request: ${esc(err.message)}</p>` }));
+    return res.status(500).send(
+      shell({
+        title: "Error",
+        body: `<section class="panel"><div class="card"><p class="error">Could not register: ${esc(
+          err.message
+        )}</p></div></section>`,
+      })
+    );
   }
-  res.redirect(`/analysis/${slug}`);
+  res.redirect(`/thanks/${slug}`);
 });
 
-// ---------- 3. GET /analysis/<slug> — Insight Brief ----------
-app.get("/analysis/:slug", (req, res) => {
+// ---------- 3. GET /thanks/:slug ----------
+app.get("/thanks/:slug", (req, res) => {
   const slug = slugify(req.params.slug);
+  const sub = getSubscriptionSafe(slug);
   const company = companyName(slug);
-  const briefMd = readFileSafe(path.join(paths.output(slug), "insight-brief.md"));
-
-  let body;
-  if (briefMd != null) {
-    body = `${steps(slug, "analysis")}
-<section>
-  <h1>Insight Brief — ${esc(company)}</h1>
-  <article class="prose card">${marked.parse(briefMd)}</article>
-  <p class="actions"><a class="btn" href="/review/${esc(slug)}">Review the Asset Pack &rarr;</a></p>
+  const webinar = sub?.webinar || WEBINAR_DEFAULT;
+  const body = `
+<section class="confirm">
+  <div class="card confirm-card">
+    <p class="eyebrow">You're registered</p>
+    <h1>See you at the webinar</h1>
+    <p class="subcopy">Thanks${sub?.email ? `, we'll reach <strong>${esc(sub.email)}</strong>` : ""}.
+    Your seat for <strong>&ldquo;${esc(webinar)}&rdquo;</strong> is saved${
+    company ? ` for <strong>${esc(company)}</strong>` : ""
+  }. We'll be in touch with the joining link shortly.</p>
+    <p class="actions"><a class="btn btn-secondary" href="/admin">Operator: open admin console &rarr;</a></p>
+  </div>
 </section>`;
-  } else {
-    body = `${steps(slug, "analysis")}
-<section>
-  <h1>Insight Brief — ${esc(company)}</h1>
-  ${waiting(
-    `Waiting for the Insight Brief.`,
-    `Run <code>/analyse-account "${esc(company)}"</code> in Claude Code. It reads
-     <code>output/${esc(slug)}/request.json</code> and writes <code>insight-brief.md</code> here.`
-  )}
-</section>`;
-  }
-  res.send(page({ title: `Insight Brief — ${company}`, body, refresh: briefMd == null }));
+  res.send(shell({ title: "You're registered — techwolf", body }));
 });
 
-// ---------- 4. GET /review/<slug> — Asset Pack review ----------
-app.get("/review/:slug", (req, res) => {
+// ============================================================
+// ADMIN console (operator cockpit)
+// ============================================================
+
+// ---------- 4. GET /admin — subscription list ----------
+app.get("/admin", (req, res) => {
+  let subs = [];
+  try {
+    subs = listWithStatus();
+  } catch {
+    subs = [];
+  }
+
+  let table;
+  if (subs.length === 0) {
+    table = `<div class="card empty">
+      <p>No subscriptions yet.</p>
+      <p class="muted">Register on the <a href="/">webinar page</a> to create the first one.</p>
+    </div>`;
+  } else {
+    table = `<table class="data-table">
+      <thead><tr><th>Company</th><th>Email</th><th>Webinar</th><th>Status</th><th>Subscribed</th><th></th></tr></thead>
+      <tbody>${subs
+        .map((s) => {
+          const when = s.subscribedAt ? new Date(s.subscribedAt).toLocaleString() : "—";
+          return `<tr>
+          <td><strong>${esc(s.company)}</strong></td>
+          <td class="mono">${esc(s.email || "—")}</td>
+          <td>${esc(s.webinar || "—")}</td>
+          <td>${statusBadge(s.status)}</td>
+          <td class="mono small">${esc(when)}</td>
+          <td><a class="btn btn-small" href="/admin/${esc(s.slug)}">Open &rarr;</a></td>
+        </tr>`;
+        })
+        .join("")}</tbody>
+    </table>`;
+  }
+
+  const body = `
+<section class="panel">
+  <div class="panel-head">
+    <div>
+      <p class="eyebrow">Admin console</p>
+      <h1>Subscriptions</h1>
+    </div>
+    <a class="btn btn-secondary btn-small" href="/dashboard">Dashboard &rarr;</a>
+  </div>
+  ${table}
+</section>`;
+  res.send(shell({ title: "Admin — techwolf", body, refresh: true, activeNav: "admin" }));
+});
+
+// ---------- 5. GET /admin/:slug — account cockpit ----------
+app.get("/admin/:slug", (req, res) => {
   const slug = slugify(req.params.slug);
+  const sub = getSubscriptionSafe(slug);
+  const status = getStatusSafe(slug);
+  const state = status.status || STATUS.SUBSCRIBED;
   const company = companyName(slug);
   const dir = paths.output(slug);
 
+  const briefMd = readFileSafe(path.join(dir, "insight-brief.md"));
   const emailMd = readFileSafe(path.join(dir, "email.md"));
   const review = readJsonSafe(path.join(dir, "review.json"));
-  const hasSvg = existsSafe(path.join(dir, "account-image.svg"));
-  const hasPng = existsSafe(path.join(dir, "account-image.png"));
-  const imgSrc = hasSvg
-    ? `/output/${encodeURIComponent(slug)}/account-image.svg`
-    : hasPng
-    ? `/output/${encodeURIComponent(slug)}/account-image.png`
-    : null;
+  const hasAssets = emailMd != null && review != null;
+  const hasEml = existsSafe(path.join(dir, "email.eml"));
 
-  // Need at least the email to do a meaningful review.
-  if (emailMd == null) {
-    const body = `${steps(slug, "review")}
-<section>
-  <h1>Review Asset Pack — ${esc(company)}</h1>
-  ${waiting(
-    `Waiting for the Asset Pack.`,
-    `Run <code>/asset-account "${esc(company)}"</code> in Claude Code. It writes
-     <code>email.md</code>, <code>account-image.svg</code> and <code>review.json</code> here.`
-  )}
-</section>`;
-    return res.send(page({ title: `Review — ${company}`, body, refresh: true }));
-  }
-
-  // Review flags table.
-  const flags = Array.isArray(review?.flags)
-    ? review.flags
-    : Array.isArray(review)
-    ? review
-    : [];
-  let flagsTable;
-  if (flags.length === 0) {
-    flagsTable = review
-      ? `<p class="ok-note">No flags raised by the tone &amp; claim-discipline review.</p>`
-      : `<p class="hint muted">No <code>review.json</code> yet — tone review may still be running.</p>`;
-  } else {
-    flagsTable = `<table class="flags">
-  <thead><tr><th>Rule</th><th>Severity</th><th>Message</th><th>Suggested fix</th></tr></thead>
-  <tbody>
-  ${flags
-    .map((f) => {
-      const sev = (f.severity || "").toLowerCase();
-      const cls = sev === "error" ? "row-error" : sev === "warning" || sev === "warn" ? "row-warn" : "";
-      return `<tr class="${cls}">
-      <td>${esc(f.rule || f.issue || "")}</td>
-      <td><span class="sev sev-${esc(sev)}">${esc(f.severity || "")}</span></td>
-      <td>${esc(f.message || f.issue || "")}</td>
-      <td>${esc(f.suggested_fix || f.suggestedFix || f.fix || "")}</td>
-    </tr>`;
-    })
-    .join("")}
-  </tbody>
-</table>`;
-  }
-
-  const body = `${steps(slug, "review")}
-<section>
-  <h1>Review Asset Pack — ${esc(company)}</h1>
-  <p class="lead">Resolve any flags, then approve. Approval writes
-  <code>approved.json</code> — the hard gate <code>publish</code> requires (ADR-0006).</p>
-
-  <div class="grid">
-    <article class="card">
-      <h2>Email</h2>
-      <div class="prose email-preview">${marked.parse(emailMd)}</div>
-    </article>
-    <article class="card">
-      <h2>Account image</h2>
-      ${
-        imgSrc
-          ? `<img class="account-image" src="${esc(imgSrc)}" alt="Data-in-image asset for ${esc(company)}">`
-          : `<p class="hint muted">No <code>account-image.svg</code> / <code>.png</code> yet.</p>`
-      }
-    </article>
+  const head = `
+  <div class="panel-head">
+    <div>
+      <p class="eyebrow"><a href="/admin">Admin</a> / cockpit</p>
+      <h1>${esc(company)}</h1>
+      <p class="muted small">${esc(sub?.email || "")} &middot; ${esc(sub?.webinar || "")}</p>
+    </div>
+    ${statusBadge(state)}
   </div>
+  ${stepper(state)}`;
 
-  <h2>Tone &amp; claim-discipline review</h2>
-  ${flagsTable}
+  let panel;
 
-  <form method="post" action="/approve/${esc(slug)}" class="approve-form">
-    <button type="submit" class="btn btn-primary">Approve &amp; prepare email</button>
-  </form>
-</section>`;
-  res.send(page({ title: `Review — ${company}`, body }));
+  // --- error
+  if (state === STATUS.ERROR) {
+    const job = status.job === "assets" ? "assets" : "analyse";
+    const retryAction =
+      job === "assets" ? `/admin/${esc(slug)}/create-assets` : `/admin/${esc(slug)}/retry-analyse`;
+    panel = `<div class="card card-error">
+      <h2>Something went wrong</h2>
+      <p class="error">${esc(status.error || "Unknown error.")}</p>
+      <form method="post" action="${retryAction}">
+        <button type="submit" class="btn">Retry ${esc(job)}</button>
+      </form>
+    </div>`;
+  }
+  // --- assets ready (or approved/published happens further down)
+  else if (
+    (state === STATUS.APPROVED || state === STATUS.PUBLISHED)
+  ) {
+    panel = publishPanel(slug, company, sub, status, hasEml);
+  } else if (state === STATUS.ASSETS_BUILDING) {
+    panel = waitingCard(
+      "Building the Asset Pack",
+      "asset-account is writing the nurture email and the branded landing page, then running the tone-review gate."
+    );
+  } else if (hasAssets && (state === STATUS.ASSETS_READY || emailMd != null)) {
+    panel = assetReviewPanel(slug, company, emailMd, review);
+  }
+  // --- analysed: brief present
+  else if (briefMd != null && state !== STATUS.ANALYSING) {
+    panel = `<div class="card brief-card">
+      <h2>Insight Brief</h2>
+      <div class="prose">${marked.parse(briefMd)}</div>
+    </div>
+    <form method="post" action="/admin/${esc(slug)}/create-assets" class="approve-form">
+      <button type="submit" class="btn btn-pill">Approve analysis &amp; create assets</button>
+    </form>`;
+  }
+  // --- analysing / waiting for brief
+  else {
+    panel = waitingCard(
+      "Analysing the account",
+      "analyse-account is fetching Work Intelligence and reading the Market Intelligence file, then writing the Insight Brief."
+    );
+  }
+
+  const refresh = state === STATUS.ANALYSING || state === STATUS.ASSETS_BUILDING || briefMd == null && state !== STATUS.ERROR && state !== STATUS.SUBSCRIBED;
+  const body = `<section class="panel">${head}${panel}</section>`;
+  res.send(shell({ title: `${company} — Admin`, body, refresh, activeNav: "admin" }));
 });
 
-// ---------- 5. POST /approve/<slug> ----------
-app.post("/approve/:slug", (req, res) => {
+function waitingCard(message, hint) {
+  return `<div class="card waiting">
+    <div class="spinner" aria-hidden="true"></div>
+    <p class="waiting-msg">${esc(message)}</p>
+    <p class="muted">${esc(hint)}</p>
+    <p class="muted small">This page refreshes automatically.</p>
+  </div>`;
+}
+
+function assetReviewPanel(slug, company, emailMd, review) {
+  const flags = Array.isArray(review?.flags) ? review.flags : Array.isArray(review) ? review : [];
+  let flagsTable;
+  if (flags.length === 0) {
+    flagsTable = `<p class="ok-note">No flags raised by the tone &amp; claim-discipline review.</p>`;
+  } else {
+    flagsTable = `<table class="data-table flags">
+      <thead><tr><th>Rule</th><th>Severity</th><th>Message</th><th>Fix</th></tr></thead>
+      <tbody>${flags
+        .map((f) => {
+          const sev = String(f.severity || "").toLowerCase();
+          const cls = sev === "error" ? "row-error" : sev === "warning" || sev === "warn" ? "row-warn" : "";
+          return `<tr class="${cls}">
+            <td class="mono small">${esc(f.rule || f.issue || "")}</td>
+            <td><span class="sev sev-${esc(sev)}">${esc(f.severity || "")}</span></td>
+            <td>${esc(f.message || f.issue || "")}</td>
+            <td>${esc(f.suggested_fix || f.suggestedFix || f.fix || "")}</td>
+          </tr>`;
+        })
+        .join("")}</tbody>
+    </table>`;
+  }
+
+  return `<div class="asset-grid">
+    <div class="card">
+      <h2>Nurture email</h2>
+      <div class="prose email-preview">${marked.parse(emailMd)}</div>
+    </div>
+    <div class="card">
+      <h2>Landing page</h2>
+      <p class="muted">The branded account page carrying the three-layer analysis.</p>
+      <p><a class="btn btn-secondary" href="/account/${esc(slug)}" target="_blank" rel="noopener">Preview landing page &rarr;</a></p>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Tone &amp; claim-discipline review</h2>
+    ${flagsTable}
+  </div>
+  <div class="action-row">
+    <form method="post" action="/admin/${esc(slug)}/approve">
+      <button type="submit" class="btn btn-pill">Approve &amp; publish</button>
+    </form>
+    <form method="post" action="/admin/${esc(slug)}/reject">
+      <button type="submit" class="btn btn-secondary">Disapprove (rebuild)</button>
+    </form>
+  </div>`;
+}
+
+function publishPanel(slug, company, sub, status, hasEml) {
+  const recipient = status.to || sub?.email || "";
+  const result = (() => {
+    try {
+      return buildEmail({ company, to: recipient || undefined, port: PORT });
+    } catch {
+      return null;
+    }
+  })();
+
+  const to = result?.to || recipient || "—";
+  const subject = result?.subject || `A quick read on ${company}`;
+  const accountLink = result?.accountLink ||
+    `http://localhost:${PORT}/account/${slug}?utm_source=email&utm_medium=nurture&utm_campaign=${slug}-acquisition&utm_content=wi-score-link`;
+  const gmail = result?.gmail;
+  const mailto = result?.mailto;
+  const emlReady = hasEml || existsSafe(path.join(paths.output(slug), "email.eml"));
+
+  return `<div class="card notice">
+    <strong>You press send.</strong> The engine prepares the email; a human transmits it (ADR-0002).
+    Nothing is sent automatically.
+  </div>
+  <div class="card">
+    <h2>Ready-to-send email</h2>
+    <p class="kv"><span>To</span><code>${esc(to)}</code></p>
+    <p class="kv"><span>Subject</span><code>${esc(subject)}</code></p>
+    <div class="action-row">
+      ${gmail ? `<a class="btn btn-pill" href="${esc(gmail)}" target="_blank" rel="noopener">Open in Gmail</a>` : ""}
+      ${mailto ? `<a class="btn btn-secondary" href="${esc(mailto)}">Open in mail client</a>` : ""}
+      ${
+        emlReady
+          ? `<a class="btn btn-secondary" href="/output/${esc(slug)}/email.eml" download>Download .eml</a>`
+          : `<span class="muted small">No email.eml on disk.</span>`
+      }
+    </div>
+  </div>
+  <div class="card">
+    <h2>Account link</h2>
+    <p class="muted">Carries the traffic-source UTM the "Let's talk" conversion inherits unchanged.</p>
+    <p class="kv"><span>URL</span><code class="break">${esc(accountLink)}</code></p>
+    <p><a class="btn btn-secondary" href="/account/${esc(slug)}" target="_blank" rel="noopener">Open landing page &rarr;</a></p>
+  </div>`;
+}
+
+// ---------- 6. POST /admin/:slug/create-assets ----------
+app.post("/admin/:slug/create-assets", (req, res) => {
   const slug = slugify(req.params.slug);
+  const company = companyName(slug);
+  try {
+    runAssets(slug, company);
+  } catch {
+    setStatusSafe(slug, STATUS.ERROR, { error: "Could not start asset generation.", job: "assets" });
+  }
+  res.redirect(`/admin/${slug}`);
+});
+
+// ---------- retry analyse (error recovery) ----------
+app.post("/admin/:slug/retry-analyse", (req, res) => {
+  const slug = slugify(req.params.slug);
+  const company = companyName(slug);
+  try {
+    runAnalyse(slug, company);
+  } catch {
+    setStatusSafe(slug, STATUS.ERROR, { error: "Could not restart analysis.", job: "analyse" });
+  }
+  res.redirect(`/admin/${slug}`);
+});
+
+// ---------- 7. POST /admin/:slug/approve ----------
+app.post("/admin/:slug/approve", (req, res) => {
+  const slug = slugify(req.params.slug);
+  const company = companyName(slug);
   try {
     const dir = paths.output(slug);
     fs.mkdirSync(dir, { recursive: true });
@@ -297,99 +530,41 @@ app.post("/approve/:slug", (req, res) => {
       JSON.stringify({ approvedAt: new Date().toISOString() }, null, 2),
       "utf8"
     );
+    const result = buildEmail({ company, port: PORT }); // PREPARES the email (ADR-0002), never sends.
+    setStatusSafe(slug, STATUS.PUBLISHED, { to: result?.to });
   } catch (err) {
-    return res
-      .status(500)
-      .send(page({ title: "Error", body: `<p class="error">Could not write approval: ${esc(err.message)}</p>` }));
+    return res.status(500).send(
+      shell({
+        title: "Error",
+        body: `<section class="panel"><div class="card"><p class="error">Approve failed: ${esc(
+          err.message
+        )}</p></div></section>`,
+      })
+    );
   }
-  res.redirect(`/publish/${slug}`);
+  res.redirect(`/admin/${slug}`);
 });
 
-// ---------- 6. GET /publish/<slug> — HARD GATE ----------
-app.get("/publish/:slug", (req, res) => {
+// ---------- 8. POST /admin/:slug/reject ----------
+app.post("/admin/:slug/reject", (req, res) => {
   const slug = slugify(req.params.slug);
-  const company = companyName(slug);
-  const dir = paths.output(slug);
-  const approved = existsSafe(path.join(dir, "approved.json"));
-
-  if (!approved) {
-    const body = `${steps(slug, "publish")}
-<section>
-  <h1>Publish — ${esc(company)}</h1>
-  <div class="card gate-blocked">
-    <h2>Not approved yet</h2>
-    <p>Publishing is gated on approval (ADR-0006). Review the Asset Pack and approve it first.</p>
-    <p class="actions"><a class="btn" href="/review/${esc(slug)}">&larr; Back to review</a></p>
-  </div>
-</section>`;
-    return res.send(page({ title: `Publish (blocked) — ${company}`, body }));
-  }
-
-  const emailMd = readFileSafe(path.join(dir, "email.md"));
-  const heading = firstHeading(emailMd);
-  const subject = heading || `A quick read on ${company}`;
-
-  // Account page link MUST carry these UTM params (the email traffic source).
-  const accountUrl = new URL(`http://localhost:${PORT}/account/${encodeURIComponent(slug)}`);
-  accountUrl.searchParams.set("utm_source", "email");
-  accountUrl.searchParams.set("utm_medium", "nurture");
-  accountUrl.searchParams.set("utm_campaign", `${slug}-acquisition`);
-  accountUrl.searchParams.set("utm_content", "wi-score-link");
-  const accountLink = accountUrl.toString();
-
-  const bodyText = `Hi,
-
-Sharing a short, account-specific read on ${company} — the AI work-impact picture and where it points.
-
-Have a look here: ${accountLink}
-
-Best`;
-
-  const gmailUrl = new URL("https://mail.google.com/mail/");
-  gmailUrl.searchParams.set("view", "cm");
-  gmailUrl.searchParams.set("fs", "1");
-  gmailUrl.searchParams.set("to", RECIPIENT);
-  gmailUrl.searchParams.set("su", subject);
-  gmailUrl.searchParams.set("body", bodyText);
-
-  const mailto = `mailto:${encodeURIComponent(RECIPIENT)}?subject=${encodeURIComponent(
-    subject
-  )}&body=${encodeURIComponent(bodyText)}`;
-
-  const hasEml = existsSafe(path.join(dir, "email.eml"));
-
-  const body = `${steps(slug, "publish")}
-<section>
-  <h1>Publish — ${esc(company)}</h1>
-  <div class="card notice">
-    <strong>You press send.</strong> This engine prepares the email; a human transmits it (ADR-0002).
-    Nothing is sent automatically.
-  </div>
-
-  <article class="card">
-    <h2>Ready-to-send email</h2>
-    <p class="kv"><span>To</span><code>${esc(RECIPIENT)}</code></p>
-    <p class="kv"><span>Subject</span><code>${esc(subject)}</code></p>
-    ${emailMd != null ? `<div class="prose email-preview">${marked.parse(emailMd)}</div>` : ""}
-    <p class="kv"><span>Account link</span><code>${esc(accountLink)}</code></p>
-  </article>
-
-  <div class="actions send-actions">
-    <a class="btn btn-primary" href="${esc(gmailUrl.toString())}" target="_blank" rel="noopener">Open in Gmail</a>
-    <a class="btn" href="${esc(mailto)}">Open in mail client</a>
-    ${
-      hasEml
-        ? `<a class="btn" href="/output/${encodeURIComponent(slug)}/email.eml" download>Download .eml</a>`
-        : `<span class="hint muted">No <code>email.eml</code> on disk to download.</span>`
-    }
-  </div>
-  <p class="hint">The account link carries the traffic-source UTM (<code>utm_content=wi-score-link</code>),
-  which the "Let's talk" conversion inherits unchanged (CONTEXT.md).</p>
-</section>`;
-  res.send(page({ title: `Publish — ${company}`, body }));
+  setStatusSafe(slug, STATUS.ANALYSED, { job: "analyse" });
+  res.redirect(`/admin/${slug}`);
 });
 
-// ---------- 7. GET /account/<slug> — Activation surface ----------
+function setStatusSafe(slug, status, extra) {
+  try {
+    setStatus(slug, status, extra);
+  } catch {
+    /* ignore */
+  }
+}
+
+// ============================================================
+// LANDING + capture (Activation)
+// ============================================================
+
+// ---------- 9. GET /account/:slug ----------
 app.get("/account/:slug", (req, res) => {
   const slug = slugify(req.params.slug);
   const company = companyName(slug);
@@ -404,7 +579,6 @@ app.get("/account/:slug", (req, res) => {
   };
   const referrer = req.get("referer") || req.get("referrer") || null;
 
-  // Record the arrival as a page_view Event.
   try {
     appendEvent({ type: "page_view", company: slug, utm, referrer });
   } catch {
@@ -412,48 +586,47 @@ app.get("/account/:slug", (req, res) => {
   }
 
   const visitId = crypto.randomUUID();
-
-  // Hidden UTM inputs carry the SAME traffic source into the conversion.
   const hiddenUtm = Object.entries(utm)
     .map(([k, v]) => `<input type="hidden" name="${esc(k)}" value="${esc(v)}">`)
     .join("\n      ");
 
   const letsTalk = `
-  <form method="post" action="/lets-talk/${esc(slug)}" class="lets-talk-form">
-    ${hiddenUtm}
-    <input type="hidden" name="visitId" value="${esc(visitId)}">
-    <button type="submit" class="btn btn-primary btn-lg">Let's talk</button>
-  </form>`;
+  <section class="lets-talk-cta">
+    <p class="eyebrow">The reason to talk</p>
+    <h2>Schedule a call</h2>
+    <p class="subcopy">Fifteen minutes on what your Work Intelligence score means for the roles you're scaling.</p>
+    <form method="post" action="/lets-talk/${esc(slug)}" class="lets-talk-form">
+      ${hiddenUtm}
+      <input type="hidden" name="visitId" value="${esc(visitId)}">
+      <button type="submit" class="btn btn-pill btn-lg">Let's talk</button>
+    </form>
+  </section>`;
 
   const customHtml = readFileSafe(path.join(dir, "account-page.html"));
   let body;
   if (customHtml != null) {
-    // Serve the skill-authored page, but inject our tracked Let's-talk form so the
-    // conversion is captured regardless of the page's own markup.
-    body = `${customHtml}
-  <section class="lets-talk-cta">
-    <h2>Ready when you are.</h2>
-    ${letsTalk}
-  </section>`;
+    body = `
+  <section class="account-hero">
+    <p class="eyebrow">Account read</p>
+    <h1>${esc(company)}</h1>
+    <p class="subcopy">Where AI is reshaping the work — and the one question worth a conversation.</p>
+  </section>
+  <section class="layer-cards">${customHtml}</section>
+  ${letsTalk}`;
   } else {
     body = `
-  <section class="hero account-hero">
+  <section class="account-hero">
+    <p class="eyebrow">Account read</p>
     <h1>${esc(company)}</h1>
-    <p class="lead">A short, account-specific read on where AI is reshaping the work — and the
-    one question worth a conversation.</p>
-    <p class="hint muted">(Fallback account page — <code>output/${esc(slug)}/account-page.html</code>
-    not present yet.)</p>
-    <div class="lets-talk-cta">
-      <h2>Ready when you are.</h2>
-      ${letsTalk}
-    </div>
-  </section>`;
+    <p class="subcopy">A short, account-specific read on where AI is reshaping the work.</p>
+    <p class="muted small">(Branded fallback — output/${esc(slug)}/account-page.html not present yet.)</p>
+  </section>
+  ${letsTalk}`;
   }
-  // Account page renders standalone-ish but reuses the shell for styling.
-  res.send(page({ title: `${company} — your account read`, body }));
+  res.send(shell({ title: `${company} — your account read`, body }));
 });
 
-// ---------- 8. POST /lets-talk/<slug> — Activation (conversion) ----------
+// ---------- 10. POST /lets-talk/:slug ----------
 app.post("/lets-talk/:slug", (req, res) => {
   const slug = slugify(req.params.slug);
   const company = companyName(slug);
@@ -471,17 +644,23 @@ app.post("/lets-talk/:slug", (req, res) => {
   }
 
   const body = `
-<section class="hero thanks">
-  <h1>Thank you.</h1>
-  <p class="lead">We'll be in touch about ${esc(company)} shortly.</p>
-  <p class="hint">This "Let's talk" click is the conversion — the highest-value engagement signal
-  (Activation). It's now recorded.</p>
-  <p class="actions"><a class="btn" href="/dashboard">See it on the dashboard &rarr;</a></p>
+<section class="confirm">
+  <div class="card confirm-card">
+    <p class="eyebrow">Your call is scheduled</p>
+    <h1>Talk soon.</h1>
+    <p class="subcopy">We'll be in touch about ${esc(company)} shortly. This is the highest-value
+    engagement signal — Activation — and it's now recorded.</p>
+    <p class="actions"><a class="btn btn-secondary" href="/dashboard">See it on the dashboard &rarr;</a></p>
+  </div>
 </section>`;
-  res.send(page({ title: "Thank you — techwolf", body }));
+  res.send(shell({ title: "Talk soon — techwolf", body }));
 });
 
-// ---------- 9. GET /dashboard — learn/admin ----------
+// ============================================================
+// DASHBOARD
+// ============================================================
+
+// ---------- 11. GET /dashboard ----------
 app.get("/dashboard", (req, res) => {
   let events = [];
   try {
@@ -493,7 +672,6 @@ app.get("/dashboard", (req, res) => {
   const total = events.reduce((sum, e) => sum + (Number(e.score) || 0), 0);
   const band = bandFor(total);
 
-  // Attribution: traffic source (utm_content) of the latest lets_talk conversion.
   let attribution = null;
   for (let i = events.length - 1; i >= 0; i--) {
     if (events[i].type === "lets_talk") {
@@ -509,46 +687,51 @@ app.get("/dashboard", (req, res) => {
       const time = e.ts ? new Date(e.ts).toLocaleString() : "";
       const source = e.utm?.utm_content || "—";
       return `<tr>
-      <td class="mono">${esc(time)}</td>
-      <td><span class="evt evt-${esc(e.type)}">${esc(e.type)}</span></td>
-      <td>${esc(e.company || "—")}</td>
-      <td class="num">${esc(e.score ?? 0)}</td>
-      <td>${esc(source)}</td>
-    </tr>`;
+        <td class="mono small">${esc(time)}</td>
+        <td><span class="evt evt-${esc(e.type)}">${esc(e.type)}</span></td>
+        <td>${esc(e.company || "—")}</td>
+        <td class="num">${esc(e.score ?? 0)}</td>
+        <td>${esc(source)}</td>
+      </tr>`;
     })
     .join("");
 
   const body = `
-<section>
-  <h1>Engagement dashboard</h1>
-  <div class="cards-row">
-    <div class="stat card">
-      <div class="stat-num">${esc(total)}</div>
+<section class="panel">
+  <div class="panel-head">
+    <div>
+      <p class="eyebrow">Engagement</p>
+      <h1>Dashboard</h1>
+    </div>
+    <a class="btn btn-secondary btn-small" href="/admin">&larr; Admin</a>
+  </div>
+  <div class="stat-cards">
+    <div class="stat-card">
+      <div class="stat-big">${esc(total)}</div>
       <div class="stat-label">Total engagement score</div>
     </div>
-    <div class="stat card">
-      <div class="stat-num band-${esc(band.toLowerCase())}">${esc(band)}</div>
+    <div class="stat-card">
+      <div class="stat-big band-${esc(band.toLowerCase())}">${esc(band)}</div>
       <div class="stat-label">Band</div>
     </div>
-    <div class="stat card wide">
-      <div class="stat-num small">${attribution ? esc(attribution) : "—"}</div>
+    <div class="stat-card wide">
+      <div class="stat-big stat-text">${attribution ? esc(attribution) : "—"}</div>
       <div class="stat-label">Attribution — winning traffic source${
         attribution ? "" : " (no conversion yet)"
       }</div>
     </div>
   </div>
-
-  <h2>Events</h2>
   ${
     events.length === 0
-      ? `<p class="hint muted">No events yet. Open an account page link to record a <code>page_view</code>.</p>`
-      : `<table class="events">
-    <thead><tr><th>Time</th><th>Type</th><th>Company</th><th>Score</th><th>Traffic source</th></tr></thead>
-    <tbody>${rows}</tbody>
-  </table>`
+      ? `<div class="card empty"><p>No events yet.</p><p class="muted">Open an account page link to record a page_view.</p></div>`
+      : `<div class="card"><h2>Events</h2>
+    <table class="data-table events">
+      <thead><tr><th>Time</th><th>Type</th><th>Company</th><th>Score</th><th>Traffic source</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table></div>`
   }
 </section>`;
-  res.send(page({ title: "Dashboard — techwolf", body, refresh: true }));
+  res.send(shell({ title: "Dashboard — techwolf", body, refresh: true, activeNav: "dashboard" }));
 });
 
 app.listen(PORT, () => {

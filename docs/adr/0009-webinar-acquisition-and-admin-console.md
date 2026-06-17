@@ -1,0 +1,19 @@
+# Two surfaces: a public webinar signup and an admin console; image + LinkedIn deferred
+
+The interface splits into two audiences:
+
+- **Public — webinar signup** (TechWolf-branded, matches techwolf.ai). The Acquisition surface. A prospect enters **company name + work email** to register for a webinar. Submitting creates a **subscription** record and auto-triggers analysis (ADR-0008).
+- **Admin console** (`/admin`). The operator's cockpit: the list of subscriptions with status; per account the **Insight Brief** to review; an **approve analysis → create assets** action; an **asset review** (email + landing page) with **approve / disapprove**; **publish**; and the engagement **dashboard**.
+
+**Analysis** = scrape Work Intelligence for the company (Source 2) + read the preset Market Intelligence file (Source 1), combined into one **Insight Brief** the admin sees.
+
+**Assets for v2** = (a) the nurture **email** (`email.md`) with **UTM-tagged links** for click attribution, and (b) a TechWolf-branded **account landing page** carrying the analysis, written in the brand voice. The **Higgsfield data-in-image and the LinkedIn post are deferred** (out of scope for now) — `account-image.svg` is dropped from the pack.
+
+**Publish** still **prepares** the email and a human sends it (ADR-0002 stands; the hard global rule cannot be bypassed). The recipient is the subscriber's captured email. The email links to the landing page; the page's CTA is **"Let's talk"** (schedule a call), captured with the inherited UTM.
+
+**Learn** runs on a **daily cron** over the captured events.
+
+## Consequences
+- The acquisition `request.json` is replaced/augmented by a subscription record (company + email + webinar + status).
+- The review gate (ADR-0006) and its `review.json` stay; they drive the admin approve/disapprove of the assets.
+- Re-introducing the Higgsfield image (ADR-0007) and a LinkedIn asset are later additions, not rebuilds.

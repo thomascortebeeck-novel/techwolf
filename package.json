@@ -10,7 +10,8 @@
   "scripts": {
     "start": "node interface/server.mjs",
     "fetch-wi": "node scripts/fetch-work-intelligence.mjs",
-    "lint-asset": "node scripts/lint-asset.mjs"
+    "lint-asset": "node scripts/lint-asset.mjs",
+    "learn": "node scripts/learn.mjs"
   },
   "dependencies": {
     "express": "^4.19.2",

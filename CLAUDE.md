@@ -7,7 +7,7 @@ A local, repeatable engine that turns TechWolf's intelligence data for one targe
 
 v1 is local, from scratch, no Google Cloud, no live API. Hero account = **Bank of America** (a TechWolf pipeline target, ICP-fit). Two sources: **Market Intelligence** is a **manual file** in `/data/` you paste in (`bank-of-america-market-intelligence.md`); **Work Intelligence** is **scraped at run time by `analyse-account`** from the company's public onboarding page into `bank-of-america-work-intelligence.md` (**empty at first**; static BoA URL in the demo). The acquisition is **dynamic**: the user types a company name. See `PRD.md` for scope and `INFO.md` for full context and decisions.
 
-> **Architecture is decided.** `CONTEXT.md` (the canonical language) and `docs/adr/` (the binding decisions, 0001–0007) govern the build — read them with this file. Skills and code MUST conform to the ADRs; cite the governing ADR in each skill.
+> **Architecture is decided.** `CONTEXT.md` (the canonical language) and `docs/adr/` (the binding decisions, 0001–0009) govern the build — read them with this file. Skills and code MUST conform to the ADRs; cite the governing ADR in each skill.
 
 ## The mission: combine the three layers
 TechWolf's USP is three intelligence layers in one data layer. Every asset must tell the story across all three, framed around the **AI-transformation-readiness** use case:
@@ -51,7 +51,7 @@ Skill Engine™ (registered trademark). Stanford Human Agency Scale (automatable
 ```
 /CLAUDE.md            this file — project memory
 /CONTEXT.md           glossary — the canonical language (read with this file)
-/docs/adr/            architecture decisions that BIND the build (0001–0007)
+/docs/adr/            architecture decisions that BIND the build (0001–0009)
 /PRD.md               product spec
 /brand/voice.md       TechWolf voice spec
 /data/                source 1 (manual market file) + source 2 (work file, filled by analyse-account) + cache/ + events.jsonl
