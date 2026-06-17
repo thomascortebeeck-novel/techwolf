@@ -1,0 +1,18 @@
+{
+  "name": "techwolf-account-insight-engine",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Local Account Insight Engine demo for TechWolf (acquisition -> activation). See PRD.md, CONTEXT.md, docs/adr/.",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node interface/server.mjs",
+    "fetch-wi": "node scripts/fetch-work-intelligence.mjs",
+    "lint-asset": "node scripts/lint-asset.mjs"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}
