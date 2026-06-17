@@ -7,7 +7,7 @@ The interface splits into two audiences:
 
 **Analysis** = scrape Work Intelligence for the company (Source 2) + read the preset Market Intelligence file (Source 1), combined into one **Insight Brief** the admin sees.
 
-**Assets for v2** = (a) the nurture **email** (`email.md`) with **UTM-tagged links** for click attribution, and (b) a TechWolf-branded **account landing page** carrying the analysis, written in the brand voice. The **Higgsfield data-in-image and the LinkedIn post are deferred** (out of scope for now) — `account-image.svg` is dropped from the pack.
+**Assets for v2** = (a) the nurture **email** (`email.md`) with **UTM-tagged links** for click attribution, (b) a TechWolf-branded **account landing page** carrying the analysis, and (c) a **data-in-image** (`account-image.png`) shown on the landing page and embedded in the email (see [ADR-0007](0007-higgsfield-image-prep-cached-composite.md)). Only the **LinkedIn post is deferred**.
 
 **Publish** still **prepares** the email and a human sends it (ADR-0002 stands; the hard global rule cannot be bypassed). The recipient is the subscriber's captured email. The email links to the landing page; the page's CTA is **"Let's talk"** (schedule a call), captured with the inherited UTM.
 

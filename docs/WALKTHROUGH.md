@@ -95,9 +95,9 @@ Each step: the **user story**, the **action**, the **code**, the **files**, the 
 
 ### Step 4 — ASSETS BUILD (automatic, background) + REVIEW
 - **User story:** *"As the operator, I review the email and landing page with the tone/claim flags, and approve or reject."*
-- **Code:** `asset-account` writes `email.md` (UTM-tagged links) and `account-page.html` (branded landing), runs the **review gate** (`lint-asset.mjs` + nuance review) into `review.json`. On CLI exit, status `assets_ready`.
-- **Action:** `/admin/<slug>` now shows the email, the landing-page link, and the flags table, with **Approve & publish** / **Disapprove (rebuild)**.
-- **Files:** `output/<slug>/email.md`, `account-page.html`, `review.json`.
+- **Code:** `asset-account` writes `email.md` (UTM-tagged links), `account-page.html` (branded landing), and runs `composite-image.mjs` → `account-image.png` (data-in-image); then the **review gate** (`lint-asset.mjs` + nuance review) into `review.json`. On CLI exit, status `assets_ready`.
+- **Action:** `/admin/<slug>` now shows the email, the landing-page link, the image, and the flags table, with **Approve & publish** / **Disapprove (rebuild)**.
+- **Files:** `output/<slug>/email.md`, `account-page.html`, `account-image.png`, `review.json`.
 - **ADR-0006** (gate), **ADR-0009** (assets = email + landing; image/LinkedIn deferred). *(~5 min on sonnet.)*
 
 ### Step 5 — APPROVE & PUBLISH (prepare; you send)
@@ -126,7 +126,7 @@ Each step: the **user story**, the **action**, the **code**, the **files**, the 
 |---|---|---|---|
 | `status.json` | app / orchestrator | 1→ | runtime (git-ignored) |
 | `insight-brief.md` / `.json` | `analyse-account` | 2 | baseline |
-| `email.md`, `account-page.html`, `review.json` | `asset-account` | 4 | baseline |
+| `email.md`, `account-page.html`, `account-image.png`, `review.json` | `asset-account` | 4 | baseline |
 | `approved.json` | `POST /approve` | 5 | runtime |
 | `email.eml` | `buildEmail` | 5 | baseline |
 | `analyse.log` / `assets.log` | orchestrator | 2 / 4 | runtime |
@@ -140,5 +140,8 @@ Plus `data/<slug>-work-intelligence.md` + cache (step 2), `data/subscriptions.js
 `lib/orchestrator.mjs` spawns the local `claude` CLI in headless print mode:
 `claude -p --permission-mode bypassPermissions --model sonnet --add-dir <root>` with the instruction on stdin. It writes the job's output to `<kind>.log`, and on process exit sets the status (`analysed` / `assets_ready`) — or `error` on a non-zero exit / timeout. The hard global rules (no email send, no push, no DB delete) stay enforced by the guard hook even under `bypassPermissions`. Model + timeout are overridable via `CLAUDE_MODEL` / `CLAUDE_JOB_TIMEOUT_MS`.
 
-## 6. Deferred (coming later)
-The **Higgsfield data-in-image** (ADR-0007, `composite-image.mjs`, `image-brief.md`) and a **LinkedIn post** asset are intentionally out of scope for now — re-introductions, not rebuilds.
+## 6. The data-in-image (ADR-0007)
+`asset-account` runs `scripts/composite-image.mjs` → `account-image.png`: a base visual + the **exact stat** composited locally with `sharp` (PNG so it works in both surfaces). It uses a cached **Higgsfield** base (`output/<slug>/<slug>-account-image-base.png`) if present, else a **designed on-brand fallback**. The landing page shows it; the email embeds it (cid). The Higgsfield base is optional — generate it when the workspace has credits and drop it at that path.
+
+## 7. Deferred (coming later)
+Only the **LinkedIn post** asset is out of scope for now.

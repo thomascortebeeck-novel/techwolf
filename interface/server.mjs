@@ -602,6 +602,11 @@ app.get("/account/:slug", (req, res) => {
     </form>
   </section>`;
 
+  // Hero data-in-image (PNG composited by asset-account), shown if present.
+  const accountImg = existsSafe(path.join(dir, "account-image.png"))
+    ? `<img class="account-hero-image" style="display:block;width:100%;max-width:780px;margin:28px 0 0;border-radius:14px" src="/output/${encodeURIComponent(slug)}/account-image.png" alt="${esc(company)} — Work Intelligence">`
+    : "";
+
   const customHtml = readFileSafe(path.join(dir, "account-page.html"));
   let body;
   if (customHtml != null) {
@@ -610,6 +615,7 @@ app.get("/account/:slug", (req, res) => {
     <p class="eyebrow">Account read</p>
     <h1>${esc(company)}</h1>
     <p class="subcopy">Where AI is reshaping the work — and the one question worth a conversation.</p>
+    ${accountImg}
   </section>
   <section class="layer-cards">${customHtml}</section>
   ${letsTalk}`;
@@ -619,7 +625,7 @@ app.get("/account/:slug", (req, res) => {
     <p class="eyebrow">Account read</p>
     <h1>${esc(company)}</h1>
     <p class="subcopy">A short, account-specific read on where AI is reshaping the work.</p>
-    <p class="muted small">(Branded fallback — output/${esc(slug)}/account-page.html not present yet.)</p>
+    ${accountImg}
   </section>
   ${letsTalk}`;
   }

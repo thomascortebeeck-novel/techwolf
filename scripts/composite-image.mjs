@@ -1,19 +1,17 @@
 #!/usr/bin/env node
-// Data-in-image compositor. Per ADR-0007 (B2 hybrid): a Higgsfield-generated
-// BASE visual + the exact stat composited locally so the number is guaranteed
-// accurate (generative models mangle text). Output is an SVG (no native image
-// deps; exact text; renders crisply in the browser and opens standalone).
+// Data-in-image compositor (ADR-0007). Outputs a PNG so it works in BOTH the landing
+// page and the email. B2 hybrid: a base visual + the EXACT stat composited locally
+// (generative models mangle text). The base is a cached Higgsfield image if present;
+// otherwise a designed, on-brand fallback is drawn — so the demo always has a real image.
 //
 // Usage:
 //   node scripts/composite-image.mjs --company "Bank of America" \
 //        --stat "36% of Bank of America's work is augmentable" \
 //        [--sub "Source: TechWolf Work Intelligence Index"] \
-//        [--base output/<slug>/account-image-base.png]
-//
-// If --base is omitted/missing, a branded gradient background is drawn instead,
-// so the demo always has an image.
+//        [--base output/<slug>/<slug>-account-image-base.png]
 import fs from "node:fs";
 import path from "node:path";
+import sharp from "sharp";
 import { paths, slugify, ensureDir } from "../lib/paths.mjs";
 
 function arg(name, def = null) {
@@ -27,79 +25,83 @@ const sub = arg("sub", "Source: TechWolf Work Intelligence Index");
 const slug = slugify(company);
 const basePath = arg("base", path.join(paths.output(slug), `${slug}-account-image-base.png`));
 
-const W = 1200;
-const H = 675;
-const TEAL = "#63FFD9"; // TechWolf accent (from the WI Index palette)
+const W = 1200, H = 675;
+const TEAL = "#62ffd8", NAVY = "#090d1f", NAVY2 = "#15192a", PURPLE = "#90a0e0";
 
-function esc(s) {
-  return String(s).replace(/[<>&]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;" }[c]));
-}
+const esc = (s) => String(s).replace(/[<>&]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;" }[c]));
 
-// Word-wrap the stat across lines for the big headline.
 function wrap(text, max) {
   const words = String(text).split(/\s+/);
   const lines = [];
   let cur = "";
   for (const w of words) {
-    if ((cur + " " + w).trim().length > max) {
-      if (cur) lines.push(cur.trim());
-      cur = w;
-    } else {
-      cur = (cur + " " + w).trim();
-    }
+    if ((cur + " " + w).trim().length > max) { if (cur) lines.push(cur.trim()); cur = w; }
+    else cur = (cur + " " + w).trim();
   }
   if (cur) lines.push(cur.trim());
   return lines;
 }
 
-let baseLayer = "";
-if (basePath && fs.existsSync(basePath)) {
-  const b64 = fs.readFileSync(basePath).toString("base64");
-  const ext = path.extname(basePath).slice(1).toLowerCase() || "png";
-  const mime = ext === "jpg" ? "jpeg" : ext;
-  baseLayer = `<image href="data:image/${mime};base64,${b64}" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="xMidYMid slice"/>`;
-} else {
-  baseLayer = `<rect x="0" y="0" width="${W}" height="${H}" fill="url(#bg)"/>`;
+// Designed fallback background — abstract enterprise "data layers", brand colors.
+function backgroundSvg() {
+  let dots = "";
+  // a sparse network in the upper-right (deterministic positions, no RNG)
+  const nodes = [[820,120],[940,90],[1060,160],[900,220],[1020,260],[1120,120],[760,200],[980,150],[1090,320]];
+  for (let i = 0; i < nodes.length; i++) {
+    for (let j = i + 1; j < nodes.length; j++) {
+      const dx = nodes[i][0]-nodes[j][0], dy = nodes[i][1]-nodes[j][1];
+      if (Math.hypot(dx, dy) < 160) dots += `<line x1="${nodes[i][0]}" y1="${nodes[i][1]}" x2="${nodes[j][0]}" y2="${nodes[j][1]}" stroke="${TEAL}" stroke-opacity="0.25" stroke-width="1.5"/>`;
+    }
+  }
+  for (const [x, y] of nodes) dots += `<circle cx="${x}" cy="${y}" r="5" fill="${TEAL}" fill-opacity="0.85"/>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">
+    <defs>
+      <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="${NAVY2}"/><stop offset="1" stop-color="${NAVY}"/>
+      </linearGradient>
+      <radialGradient id="glow" cx="0.8" cy="0.2" r="0.6">
+        <stop offset="0" stop-color="${TEAL}" stop-opacity="0.18"/><stop offset="1" stop-color="${TEAL}" stop-opacity="0"/>
+      </radialGradient>
+    </defs>
+    <rect width="${W}" height="${H}" fill="url(#bg)"/>
+    <rect width="${W}" height="${H}" fill="url(#glow)"/>
+    <g opacity="0.6">${dots}</g>
+    <g stroke="${TEAL}" stroke-opacity="0.10" fill="none" stroke-width="1.5">
+      <path d="M0,${H} Q${W*0.4},${H*0.6} ${W},${H*0.3}"/>
+      <path d="M0,${H+40} Q${W*0.5},${H*0.7} ${W},${H*0.45}"/>
+    </g>
+  </svg>`;
 }
 
-const headLines = wrap(stat, 26);
-const headStartY = H - 230 + (3 - Math.min(headLines.length, 3)) * 30;
-const headTspans = headLines
-  .map((ln, i) => `<tspan x="70" dy="${i === 0 ? 0 : 64}">${esc(ln)}</tspan>`)
-  .join("");
+function overlaySvg() {
+  const headLines = wrap(stat, 24);
+  const baseY = H - 210;
+  const tspans = headLines.map((ln, i) => `<tspan x="70" dy="${i === 0 ? 0 : 62}">${esc(ln)}</tspan>`).join("");
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" font-family="Arial, Helvetica, sans-serif">
+    <defs>
+      <linearGradient id="scrim" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.78"/>
+      </linearGradient>
+    </defs>
+    <rect x="0" y="${H-360}" width="${W}" height="360" fill="url(#scrim)"/>
+    <rect x="70" y="56" width="14" height="40" fill="${TEAL}"/>
+    <text x="98" y="80" fill="#ffffff" font-size="24" font-weight="700">${esc(company)}</text>
+    <text x="98" y="104" fill="${PURPLE}" font-size="14" font-weight="700" letter-spacing="2">WORK INTELLIGENCE INDEX</text>
+    <text y="${baseY}" fill="#ffffff" font-size="50" font-weight="800">${tspans}</text>
+    <text x="70" y="${H-46}" fill="#C7D2E0" font-size="18">${esc(sub)}</text>
+  </svg>`;
+}
 
-const svg = `<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="Arial, Helvetica, sans-serif">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#0B1320"/>
-      <stop offset="1" stop-color="#13233A"/>
-    </linearGradient>
-    <linearGradient id="scrim" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#000000" stop-opacity="0"/>
-      <stop offset="1" stop-color="#000000" stop-opacity="0.72"/>
-    </linearGradient>
-  </defs>
-  ${baseLayer}
-  <rect x="0" y="${H - 330}" width="${W}" height="330" fill="url(#scrim)"/>
-  <rect x="70" y="48" width="14" height="40" fill="${TEAL}"/>
-  <text x="98" y="78" fill="#FFFFFF" font-size="26" font-weight="700" letter-spacing="0.5">${esc(company)}</text>
-  <text x="98" y="104" fill="${TEAL}" font-size="15" font-weight="600" letter-spacing="2">WORK INTELLIGENCE INDEX</text>
-  <text y="${headStartY}" fill="#FFFFFF" font-size="52" font-weight="800">${headTspans}</text>
-  <text x="70" y="${H - 48}" fill="#C7D2E0" font-size="18">${esc(sub)}</text>
-</svg>
-`;
+async function main() {
+  ensureDir(paths.output(slug));
+  const hasBase = basePath && fs.existsSync(basePath);
+  const base = hasBase
+    ? sharp(basePath).resize(W, H, { fit: "cover" })
+    : sharp(Buffer.from(backgroundSvg()));
+  const png = await base.composite([{ input: Buffer.from(overlaySvg()), top: 0, left: 0 }]).png().toBuffer();
+  const out = path.join(paths.output(slug), "account-image.png");
+  fs.writeFileSync(out, png);
+  console.log(JSON.stringify({ ok: true, company, base: hasBase ? "higgsfield" : "fallback-designed", stat, wrote: `output/${slug}/account-image.png` }));
+}
 
-ensureDir(paths.output(slug));
-const out = path.join(paths.output(slug), "account-image.svg");
-fs.writeFileSync(out, svg, "utf8");
-
-console.log(
-  JSON.stringify({
-    ok: true,
-    company,
-    base: basePath && fs.existsSync(basePath) ? "higgsfield" : "fallback-gradient",
-    stat,
-    wrote: `output/${slug}/account-image.svg`,
-  })
-);
+main().catch((e) => { console.error(JSON.stringify({ ok: false, error: e.message })); process.exit(1); });

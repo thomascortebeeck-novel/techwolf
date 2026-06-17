@@ -10,7 +10,7 @@ and `docs/WALKTHROUGH.md` for a deep dive.
 - **The app orchestrates the skills via the local `claude` CLI** (ADR-0008). A signup auto-triggers **analysis**; the admin's "create assets" click triggers **asset generation**. Both run headlessly in the background; the admin panel polls status.
 - **The deterministic scripts make no model calls** (fetch, lint, email). Only the skill runs go through the CLI.
 - **Email is prepared; a human presses send** (ADR-0002 — a hard rule that cannot be bypassed). Recipient = the subscriber's captured email.
-- **Higgsfield image + LinkedIn post are deferred** for now.
+- **Assets** = email + branded landing page + a **data-in-image** (`account-image.png`, shown on the landing page and embedded in the email). The image uses a **Higgsfield** base if you've cached one, else a designed on-brand fallback (ADR-0007). **LinkedIn post deferred.**
 
 ## Requirements
 - Node ≥ 18 and the **`claude` CLI** installed + logged in (the app shells out to it).
@@ -44,15 +44,19 @@ Schedule it daily with your OS scheduler (e.g. Windows Task Scheduler running `n
 ## Prep (before a live demo)
 - Run the signup once online so the Work Intelligence cache exists (`data/cache/…`), making the live run robust (ADR-0003).
 - Make sure `claude` works headlessly: `claude -p "say hi"` should return text.
+- **Optional Higgsfield base image:** generate an on-brand base (Higgsfield, your account — needs credits) and save it to `output/<slug>/<slug>-account-image-base.png`. The composite step overlays the exact stat. Without it, a designed fallback is used.
+
+## Speed
+The AI steps run on `sonnet` (~3 min analysis, ~2.5 min assets after the single-pass tuning). For snappier demos set a faster model: `CLAUDE_MODEL=haiku npm start`. Job timeout via `CLAUDE_JOB_TIMEOUT_MS`.
 
 ## Layout
 ```
 lib/            paths, event store, subscriptions, email builder, orchestrator (spawns claude CLI)
-scripts/        fetch-work-intelligence, lint-asset, build-email, learn  (+ composite-image, deferred)
+scripts/        fetch-work-intelligence, lint-asset, build-email, learn, composite-image (data-in-image PNG)
 interface/      the local Node/Express app: webinar page, admin console, landing page, dashboard
 .claude/skills/ analyse / asset / publish / learn-account
 templates/      email, account-page (branded), image-brief (deferred)
 data/           Source 1 (manual), Source 2 (generated), cache/, subscriptions.json*, events.jsonl*
-output/<slug>/  insight-brief, email.md, account-page.html, review.json, approved.json*, status.json*, email.eml, learn-summary.md
+output/<slug>/  insight-brief, email.md, account-page.html, account-image.png, review.json, approved.json*, status.json*, email.eml, learn-summary.md
                 (* = runtime state, git-ignored)
 ```

@@ -1,52 +1,31 @@
 {
   "company": "Bank of America",
-  "generatedAt": "2026-06-17T21:35:00.000Z",
+  "slug": "bank-of-america",
+  "generatedAt": "2026-06-17T21:55:00.000Z",
+  "assets": [
+    {
+      "file": "output/bank-of-america/email.md",
+      "errorCount": 0,
+      "warnCount": 0,
+      "flags": []
+    },
+    {
+      "file": "output/bank-of-america/account-page.html",
+      "errorCount": 0,
+      "warnCount": 0,
+      "flags": []
+    }
+  ],
   "errorCount": 0,
   "warnCount": 0,
-  "assets": {
-    "email": "output/bank-of-america/email.md",
-    "accountPage": "output/bank-of-america/account-page.html"
+  "flags": [],
+  "nuanceCheck": {
+    "tone": "PASS — helpful curiosity throughout; no scorecard framing; JPM comparison framed as 'two defensible bets' not 'you're lagging'",
+    "directionalLabels": "PASS — JPM AI/ML gap, peer comparisons, and compliance gap all labeled directional with source context in both assets",
+    "imageStatTrace": "PASS — composite stat '36% of Bank of America's work is augmentable' traces to Work Intelligence Index (36.0% augmentable share, Source 2 scored output)",
+    "ctaAbsent": "PASS — no Let's talk button on account-page.html; interface injects it",
+    "utmLinks": "PASS — both wi-score-link and insight-link UTM params present in email.md",
+    "claimDiscipline": "PASS — Work Intelligence figures cited as Index output; market figures cited as directional vacancy data; no inferred AI-impact presented as Index output"
   },
-  "linter": {
-    "email": { "errorCount": 0, "warnCount": 0, "flags": [] },
-    "accountPage": { "errorCount": 0, "warnCount": 0, "flags": [] }
-  },
-  "flags": [
-    {
-      "rule": "directional-label",
-      "severity": "info",
-      "message": "Nuance review: all market comparisons (JPMorgan 5× AI+ML share; BoA compliance gap −6.0pp vs market; risk management +14.0pp) carry inline 'directional' labels in both assets. Claim discipline satisfied.",
-      "fix": "None needed."
-    },
-    {
-      "rule": "index-traceability",
-      "severity": "info",
-      "message": "Nuance review: all automate/augment/human figures (63.6% human, 36.0% augmentable, 0.4% automatable; role-level breakdowns for Market Risk Analyst, Fraud Analyst, Data Engineer, Quantitative Analyst; department figures for Asset Management, Customer Service, Risk Management) cited as Work Intelligence Index output with Stanford Human Agency Scale attribution. No figures inferred from job postings.",
-      "fix": "None needed."
-    },
-    {
-      "rule": "scorecard-tone",
-      "severity": "info",
-      "message": "Nuance review: tone is helpful curiosity throughout — 'two defensible bets', 'not a scorecard, a starting point', 'where Bank of America's people are already ahead of it'. No 'lagging', no doom, no fear-mongering. Augment-and-redeploy frame consistent. Redeployment opportunity named explicitly for Quantitative Analyst.",
-      "fix": "None needed."
-    },
-    {
-      "rule": "utm-attribution",
-      "severity": "info",
-      "message": "Nuance review: email carries two distinct UTM-tagged links — utm_content=wi-score-link (Work Intelligence score) and utm_content=insight-link (full analysis) — enabling per-link click attribution in the dashboard.",
-      "fix": "None needed."
-    },
-    {
-      "rule": "cta-structure",
-      "severity": "info",
-      "message": "Nuance review: email ends with a single primary CTA ('Book a conversation') pointing to /talk-to-us (120-point engagement signal). Account page omits the CTA button per template spec — interface injects the tracked button at serve time.",
-      "fix": "None needed."
-    },
-    {
-      "rule": "brand-voice",
-      "severity": "info",
-      "message": "Nuance review: no hype words found. Signature line used once ('Let's talk skills'). Stanford Human Agency Scale named. Skill Engine™ trademark used correctly. Plain declarative sentences throughout. No jargon-heavy passages.",
-      "fix": "None needed."
-    }
-  ]
+  "status": "READY_FOR_ADMIN_REVIEW"
 }
