@@ -13,6 +13,7 @@
     "lint-asset": "node scripts/lint-asset.mjs"
   },
   "dependencies": {
-    "express": "^4.19.2"
+    "express": "^4.19.2",
+    "marked": "^12.0.2"
   }
 }
