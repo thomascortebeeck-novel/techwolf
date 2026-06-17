@@ -1,0 +1,13 @@
+# Data-in-image: Higgsfield base (prep-time, operator's account) + local stat composite, cached
+
+`asset-account`'s `account-image.png` is built B2-hybrid: Higgsfield generates the **branded base visual**, and the **exact stat is composited on locally** by the Node app so the number is guaranteed accurate and traceable to source (generative models mangle exact text). Lead stat: **"36% of Bank of America's work is augmentable"** (real Work Intelligence Index output; augment-not-replace, on-brand). The "JPM ~5×" market hook is the alternative.
+
+The Higgsfield call uses the **operator's own Higgsfield account** and runs at **prep time** (connected via PowerShell or the in-session Higgsfield MCP), producing a cached base at `output/bank-of-america/account-image-base.png`. During the live demo, `asset-account` composites the precise stat onto the cached base and writes `output/bank-of-america/account-image.png` — no live cloud call on stage. The generated asset is written to `output/<company>/` and the interface renders it as soon as generate runs (view-over-files, ADR-0004).
+
+The image passes the same tone/claim gate as text (ADR-0006): the composited number must be exact and traceable.
+
+## Consequences
+
+- Live demo is local and reliable; the only cloud touch (Higgsfield) happens during prep and is cached.
+- Higgsfield is the operator's account, separate from the "no Claude Code API" rule (ADR-0005), which concerns the Anthropic API only.
+- Deliberately simple: one clean stat on a branded base, not an elaborate composition.

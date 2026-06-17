@@ -7,7 +7,7 @@ A local, repeatable engine that turns TechWolf's intelligence data for one targe
 
 v1 is local, from scratch, no Google Cloud, no live API. Hero account = **Bank of America** (a TechWolf pipeline target, ICP-fit). Two sources: **Market Intelligence** is a **manual file** in `/data/` you paste in (`bank-of-america-market-intelligence.md`); **Work Intelligence** is **scraped at run time by `analyse-account`** from the company's public onboarding page into `bank-of-america-work-intelligence.md` (**empty at first**; static BoA URL in the demo). The acquisition is **dynamic**: the user types a company name. See `PRD.md` for scope and `INFO.md` for full context and decisions.
 
-> First build step: run the `/grill-me` skill to decide the architecture before writing build code. Do not scaffold the engine until the architecture is approved.
+> **Architecture is decided.** `CONTEXT.md` (the canonical language) and `docs/adr/` (the binding decisions, 0001–0007) govern the build — read them with this file. Skills and code MUST conform to the ADRs; cite the governing ADR in each skill.
 
 ## The mission: combine the three layers
 TechWolf's USP is three intelligence layers in one data layer. Every asset must tell the story across all three, framed around the **AI-transformation-readiness** use case:
@@ -47,16 +47,18 @@ Skill Engine™ (registered trademark). Stanford Human Agency Scale (automatable
 - **Acquisition (a lead captured via a form) triggers the `account` 1:1 skills**; activation (Strong > 100) triggers the sales assets. Assets ship as a behaviour-triggered sequence (form email -> the 2-source combo: Work Intelligence score + personalised Market insight -> later dynamic pages).
 - Human-in-the-loop now; we automate more over the 90-day arc, but the gate on public/high-stakes outputs stays.
 
-## File map (starting hypothesis; `/grill-me` may revise)
+## File map (decided; see `docs/adr/`)
 ```
-/CLAUDE.md            this file
+/CLAUDE.md            this file — project memory
+/CONTEXT.md           glossary — the canonical language (read with this file)
+/docs/adr/            architecture decisions that BIND the build (0001–0007)
 /PRD.md               product spec
-/INFO.md              full case context and decisions
 /brand/voice.md       TechWolf voice spec
-/data/                bank-of-america-market-intelligence.md (source 1: what BoA hires for; file now, API later). Source 2 (Work Intelligence) is fetched by analyse-account, dynamic by company; a static capture may sit here as the demo cache. Optional peer-bank.md
-/.claude/skills/      grill-me, analyse-{account,market}, asset-{account,market}, publish-{account,market}, learn-{account,market}
-/templates/           asset templates
-/output/<account>/    generated packs (insight-brief, email, account-image, account-page, air-cover-kit)
+/data/                source 1 (manual market file) + source 2 (work file, filled by analyse-account) + cache/ + events.jsonl
+/.claude/skills/      v1 builds ACCOUNT-scope only: analyse/asset/publish/learn-account (market-scope deferred)
+/interface/           local Node app: acquisition form, analysis/review/publish views, account page, dashboard
+/templates/           asset templates (email, account page, image brief)
+/output/<account>/    generated pack: request.json, insight-brief.{md,json}, email.md, account-image.png, account-page.html, review.json, approved.json
 ```
 
 ## v1 constraints
