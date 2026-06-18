@@ -1,26 +1,40 @@
-/* techwolf — Account Insight Engine. Branded after techwolf.ai (ADR-0009). */
+/* techwolf — Account Insight Engine.
+   Brand source of truth: /brand/design-system/ (Claude Design handoff).
+   Values below mirror the design-system tokens (tokens/colors.css, typography.css)
+   so the interface renders on-brand without a cross-package import. */
 
 :root {
-  --bg: #fafafa;
+  /* surfaces — paper tint + white (tokens: paper-50, white) */
+  --bg: #f6f8fb;
   --bg-white: #ffffff;
-  --dark: #090d1f;
-  --dark-2: #15192a;
-  --text: #090d1f;
-  --text-muted: #5b607b;
-  --text-on-dark: #fafafa;
-  --grey-alt: #afb4cb;
-  --accent: #62ffd8;
-  --accent-hover: #8dffe3;
-  --purple: #90a0e0;
-  --red: #ff4c24;
+  /* ink/navy ramp (tokens: ink-900/-800/-750) */
+  --dark: #0a0e17;
+  --dark-2: #131a27;
+  --text: #0a0e17;
+  --text-muted: #6b7588;   /* slate-400 */
+  --text-on-dark: #ffffff;
+  --grey-alt: #9aa3b2;     /* slate-300 — muted text on dark */
+  /* signature mint/teal accent (tokens: mint-500/-400/-100) */
+  --accent: #16d8b0;
+  --accent-hover: #4de3c8;
+  --accent-tint: #e2fbf5;
+  /* periwinkle / aurora partner (tokens: indigo-400/-500, violet-400) */
+  --purple: #7c8af6;
+  --red: #f2624e;          /* danger */
   --btn-bg: var(--accent);
   --btn-text: var(--dark);
-  --font-head: "Work Sans", Arial, sans-serif;
-  --font-body: "Geist", Arial, sans-serif;
+  --font-head: "General Sans", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  --font-body: "General Sans", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   --r-pill: 999px;
   --r-card: 1rem;
-  --border: #e7e8ef;
-  --shadow: 0 1px 2px rgba(9, 13, 31, 0.04), 0 12px 32px rgba(9, 13, 31, 0.06);
+  --border: #e6e9ef;       /* slate-100 hairline */
+  --shadow: 0 1px 2px rgba(10, 14, 23, 0.04), 0 12px 32px rgba(10, 14, 23, 0.06);
+  /* signature aurora gradients (tokens: grad-hero / grad-aurora / grad-text) */
+  --grad-hero: radial-gradient(120% 90% at 70% -10%, #1b2a52 0%, #0e1424 38%, #0a0e17 72%);
+  --grad-aurora: linear-gradient(135deg, #ddf6f0 0%, #cfe9f4 34%, #d9dbf6 72%, #eae6fa 100%);
+  --grad-text: linear-gradient(92deg, #4f7bf0 0%, #16d8b0 100%);
+  --grad-accent: linear-gradient(92deg, #16d8b0 0%, #5667f2 100%);
 }
 
 * { box-sizing: border-box; }
@@ -56,7 +70,7 @@ h3 { font-size: 1.15rem; }
 p { margin: 0 0 1rem; }
 a { color: var(--text); text-decoration: none; }
 code {
-  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font-family: var(--font-mono);
   font-size: 0.85em;
   background: #eef0f5;
   padding: 0.1em 0.4em;
@@ -64,7 +78,7 @@ code {
   color: var(--dark-2);
 }
 code.break { word-break: break-all; }
-.mono { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; }
+.mono { font-family: var(--font-mono); }
 .small { font-size: 0.85rem; }
 .muted { color: var(--text-muted); }
 .error { color: var(--red); font-weight: 500; }
@@ -88,6 +102,18 @@ code.break { word-break: break-all; }
   letter-spacing: -0.02em;
   color: var(--dark);
 }
+/* TECHW●LF wordmark: the dot is the signature mint accent (design-system primitive). */
+.wordmark { display: inline-flex; align-items: baseline; text-transform: uppercase; letter-spacing: 0.04em; }
+.wordmark .dot {
+  display: inline-block;
+  width: 0.42em; height: 0.42em;
+  margin: 0 0.05em;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0.7em rgba(22, 216, 176, 0.55);
+  transform: translateY(-0.02em);
+}
+.footer-brand .dot { box-shadow: 0 0 0.7em rgba(22, 216, 176, 0.7); }
 .site-nav {
   display: flex;
   gap: 1.4rem;
@@ -450,21 +476,24 @@ main {
 .layer ul, .layer-card ul { padding-left: 1.1rem; }
 .layer li, .layer-card li { color: var(--grey-alt); margin-bottom: 0.3rem; }
 
-/* lets-talk CTA */
+/* lets-talk CTA — the highest-value conversion surface, on the signature aurora wash */
 .lets-talk-cta {
-  background: var(--bg-white);
+  background: var(--grad-aurora);
   border-radius: var(--r-card);
   box-shadow: var(--shadow);
-  border: 1px solid var(--border);
+  border: 1px solid rgba(124, 138, 246, 0.25);
   padding: 2.5rem;
   text-align: center;
+  color: var(--dark);
 }
 .lets-talk-cta h2 { font-size: 2rem; }
+.lets-talk-cta .subcopy { color: #2b3344; margin-left: auto; margin-right: auto; }
 .lets-talk-form { margin-top: 1.5rem; }
 
 /* ---------- footer ---------- */
 .site-footer {
-  background: var(--dark);
+  background-color: var(--dark);
+  background-image: radial-gradient(90% 120% at 20% 0%, rgba(22,216,176,0.18) 0%, rgba(86,103,242,0.13) 45%, rgba(10,14,23,0) 75%);
   color: var(--text-on-dark);
   padding: 2rem 2.5rem;
   display: flex;

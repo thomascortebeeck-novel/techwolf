@@ -25,8 +25,12 @@ Sequence: market is moving → here's what AI does to your roles → but do you 
 ## Engagement score is the target (TechWolf's own model, in HubSpot)
 We optimise for TechWolf's Engagement Scoring V2. High-value signals: the **"Let's talk" / "Talk to us" contact-form submission (120, the main CTA and biggest current signal)**, `/talk-to-us` page visit (25/page), webinar register+attend (30+30), content download (25), senior LinkedIn engagement. (There is no self-serve product demo; the 120 "demo request" is the contact form.) Signals are weighted by seniority (C-level x2, VP/director x1.5) and decay (~1/3 per month). Bands: Cold <50, Warm 50-100 (= "engaged account"), Strong >100. So: target senior personas, drive toward high-value actions, and keep cadence so warm accounts don't decay.
 
-## Voice and tone
-Use `/brand/voice.md` in full. Core rules: confident, evidence-led, plain, human-centric, quietly anti-hype. Quantify. Name the method (Stanford Human Agency Scale). Never fear-monger. To a prospect, never "you're lagging" — helpful curiosity, not a scorecard.
+## Voice, tone, and design system
+Every piece of content must use **both** brand sources together — voice for the words, the design system for the look:
+- **Voice:** `/brand/voice.md` in full. Core rules: confident, evidence-led, plain, human-centric, quietly anti-hype. Quantify. Name the method (Stanford Human Agency Scale). Never fear-monger. To a prospect, never "you're lagging" — helpful curiosity, not a scorecard.
+- **Design system:** `/brand/design-system/` (imported from Claude Design). Read `project/SKILL.md` then `project/readme.md`; link `project/styles.css` (it `@import`s every token + webfonts) and use the tokens in `project/tokens/` (colors, typography, spacing, effects) and the primitives/components in `project/components/` + `project/ui_kits/website/`. Brand in one breath: deep navy-black canvases, cool aurora gradients (teal→mint→periwinkle), crisp white General Sans display type, the signature teal-mint accent `#16D8B0`, the `TECHW●LF` wordmark, fully-rounded label+value pills.
+
+**Both files are mandatory inputs when producing:** (a) the **website**, (b) **custom landing pages** for potential leads (account pages), and (c) **emails** to potential leads. Voice governs copy; the design system governs colour, type, spacing, components, and assets. Never ship visual content that uses one without the other.
 
 ## Guardrails (hard rules)
 - **Human-in-the-loop gate:** nothing is final or published until a human approves what the brand-QA subagent surfaces.
@@ -54,6 +58,7 @@ Skill Engine™ (registered trademark). Stanford Human Agency Scale (automatable
 /docs/adr/            architecture decisions that BIND the build (0001–0009)
 /PRD.md               product spec
 /brand/voice.md       TechWolf voice spec
+/brand/design-system/ TechWolf visual design system (Claude Design handoff): tokens, components, ui_kits, guidelines — pair with voice.md for all content
 /data/                source 1 (manual market file) + source 2 (work file, filled by analyse-account) + cache/ + events.jsonl
 /.claude/skills/      v1 builds ACCOUNT-scope only: analyse/asset/publish/learn-account (market-scope deferred)
 /interface/           local Node app: acquisition form, analysis/review/publish views, account page, dashboard

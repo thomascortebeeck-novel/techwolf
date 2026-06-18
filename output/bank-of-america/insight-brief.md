@@ -1,5 +1,5 @@
 # Insight Brief — Bank of America
-**Generated:** 2026-06-17 | **Engine:** Account Insight Engine v1
+**Generated:** 2026-06-18 | **Engine:** Account Insight Engine v1
 **Sources:** Market Intelligence (Source 1, directional) · Work Intelligence Index (Source 2, scored output)
 
 ---

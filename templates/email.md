@@ -4,6 +4,9 @@ subject: <short, curious, specific — never a scorecard. e.g. "What AI actually
 
 <!--
 TEMPLATE for asset-account. Fill with real copy from the Insight Brief.
+This file is the COPY (governed by brand/voice.md). The branded HTML wrapper — TECHW●LF wordmark,
+ink/mint colours, General Sans, the rounded mint CTA — is applied by lib/email.mjs from the
+/brand/design-system/ tokens. Both brand sources apply: voice for the words, design system for the look.
 Follow the message arc (CONTEXT.md / voice.md): MARKET hook -> WORK AI-impact (Index) -> SKILLS gap (the reason to talk) -> Let's talk.
 Rules: quantify; plain declarative sentences; helpful curiosity, never "you're lagging".
 Claim discipline: label Source-1 market gaps as directional; WORK numbers are Work Intelligence Index output (cite + link).

@@ -5,9 +5,14 @@ description: Generate the account Asset Pack (nurture email + TechWolf-branded l
 
 # asset-account [company]
 
-Turns the **Insight Brief** into the **Asset Pack** and runs the review gate. Governed by [ADR-0006](../../../docs/adr/0006-tone-review-hard-gate.md) (the gate), [ADR-0009](../../../docs/adr/0009-webinar-acquisition-and-admin-console.md) (assets = email + landing page + image), [ADR-0007](../../../docs/adr/0007-higgsfield-image-prep-cached-composite.md) (the image), [ADR-0002](../../../docs/adr/0002-email-is-human-sent.md). Obey `brand/voice.md` and `CONTEXT.md`.
+Turns the **Insight Brief** into the **Asset Pack** and runs the review gate. Governed by [ADR-0006](../../../docs/adr/0006-tone-review-hard-gate.md) (the gate), [ADR-0009](../../../docs/adr/0009-webinar-acquisition-and-admin-console.md) (assets = email + landing page + image), [ADR-0007](../../../docs/adr/0007-higgsfield-image-prep-cached-composite.md) (the image), [ADR-0002](../../../docs/adr/0002-email-is-human-sent.md). Obey `CONTEXT.md`.
 
-> **Work fast, single pass.** Do not explore the codebase. Read only `insight-brief.json` (+ `.md`). Apply the voice rules directly; write each file once. The LinkedIn post is still deferred. The image is composited by a script (no live Higgsfield call).
+## Brand inputs (BOTH mandatory — voice for the words, design system for the look)
+Every asset here (email + landing page) is a lead-facing artifact, so per CLAUDE.md it must use **both** brand sources together:
+- **Voice — `brand/voice.md`:** confident, evidence-led, plain, human-centric, quietly anti-hype. Quantify. Helpful curiosity, never "you're lagging".
+- **Design system — `brand/design-system/`:** the visual system. The interface stylesheet (`interface/public/style.css`) already mirrors the design-system tokens — **mint accent `#16D8B0`, ink navy `#0A0E17`, General Sans display type, periwinkle eyebrows, aurora gradients, the `TECHW●LF` wordmark, rounded pills**. The landing-page body you write uses the template's branded classes (`.account-hero`, `.layer-card.market/.work/.skills`, `.stat-row`/`.stat-num`, `.eyebrow`, `.source`) which the stylesheet styles from those tokens — do not invent ad-hoc colours or inline styles. The email's branded HTML wrapper (wordmark header, mint CTA) is applied by `lib/email.mjs`; you write the copy in `email.md`.
+
+> **Work fast, single pass.** Do not explore the codebase. Read only `insight-brief.json` (+ `.md`). Apply the voice rules and the design-system classes directly; write each file once. The LinkedIn post is still deferred. The image is composited by a script (no live Higgsfield call).
 
 ## Steps
 

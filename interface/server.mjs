@@ -19,6 +19,8 @@ import {
   getStatus,
   setStatus,
   STATUS,
+  removeSubscription,
+  clearAllSubscriptions,
 } from "../lib/subscriptions.mjs";
 import { runAnalyse, runAssets } from "../lib/orchestrator.mjs";
 import { buildEmail } from "../lib/email.mjs";
@@ -116,14 +118,16 @@ function shell({ title, body, refresh = false, activeNav = "" }) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 ${refresh ? '<meta http-equiv="refresh" content="4">' : ""}
 <title>${esc(title)}</title>
+<link rel="preconnect" href="https://api.fontshare.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500;600;700&family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600,700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
 <header class="site-header">
-  <a class="brand" href="/">techwolf</a>
+  <a class="brand wordmark" href="/">Techw<span class="dot" aria-hidden="true"></span>lf</a>
   <nav class="site-nav">
     ${nav("webinar", "/", "Webinar")}
     ${nav("admin", "/admin", "Admin")}
@@ -135,7 +139,7 @@ ${refresh ? '<meta http-equiv="refresh" content="4">' : ""}
 ${body}
 </main>
 <footer class="site-footer">
-  <span class="footer-brand">techwolf</span>
+  <span class="footer-brand wordmark">Techw<span class="dot" aria-hidden="true"></span>lf</span>
   <span class="footer-tag">The data layer for the AI era of work</span>
 </footer>
 </body>
@@ -296,7 +300,12 @@ app.get("/admin", (req, res) => {
           <td>${esc(s.webinar || "—")}</td>
           <td>${statusBadge(s.status)}</td>
           <td class="mono small">${esc(when)}</td>
-          <td><a class="btn btn-small" href="/admin/${esc(s.slug)}">Open &rarr;</a></td>
+          <td class="row-actions" style="white-space:nowrap">
+            <a class="btn btn-small" href="/admin/${esc(s.slug)}">Open &rarr;</a>
+            <form method="post" action="/admin/${esc(s.slug)}/remove" style="display:inline" onsubmit="return confirm('Remove ${esc(s.company)} and its generated assets?')">
+              <button type="submit" class="btn btn-small" style="background:var(--red);color:#fff">Remove</button>
+            </form>
+          </td>
         </tr>`;
         })
         .join("")}</tbody>
@@ -310,7 +319,14 @@ app.get("/admin", (req, res) => {
       <p class="eyebrow">Admin console</p>
       <h1>Subscriptions</h1>
     </div>
-    <a class="btn btn-secondary btn-small" href="/dashboard">Dashboard &rarr;</a>
+    <div class="action-row">
+      <a class="btn btn-secondary btn-small" href="/dashboard">Dashboard &rarr;</a>
+      ${
+        subs.length
+          ? `<form method="post" action="/admin/clean-all" style="display:inline" onsubmit="return confirm('Clean the slate? This removes ALL subscriptions, generated assets, and events. Cannot be undone.')"><button type="submit" class="btn btn-small" style="background:var(--red);color:#fff">Clean slate</button></form>`
+          : ""
+      }
+    </div>
   </div>
   ${table}
   <p class="cadence muted small" style="font-style:italic;margin-top:14px">
@@ -402,7 +418,11 @@ app.get("/admin/:slug", (req, res) => {
   }
 
   const refresh = [STATUS.SUBSCRIBED, STATUS.ANALYSING, STATUS.ASSETS_BUILDING].includes(state);
-  const body = `<section class="panel">${head}${panel}${learnCard(slug)}</section>`;
+  const resetControl = `<form method="post" action="/admin/${esc(slug)}/remove" style="margin-top:1.25rem" onsubmit="return confirm('Remove ${esc(company)} and its generated assets, then start over?')">
+    <button type="submit" class="btn btn-small" style="background:var(--red);color:#fff">Remove this account (reset)</button>
+    ${cadence("Clears the subscription, assets, and events for a clean re-test. Keeps the cached Higgsfield base.")}
+  </form>`;
+  const body = `<section class="panel">${head}${panel}${learnCard(slug)}${resetControl}</section>`;
   res.send(shell({ title: `${company} — Admin`, body, refresh, activeNav: "admin" }));
 });
 
@@ -552,6 +572,18 @@ app.post("/admin/:slug/learn", (req, res) => {
     // never crash; the cockpit just shows no summary
   }
   res.redirect(`/admin/${slug}`);
+});
+
+// ---------- reset: remove one account / clean the whole slate (repeatable testing) ----------
+app.post("/admin/:slug/remove", (req, res) => {
+  const slug = slugify(req.params.slug);
+  try { removeSubscription(slug); } catch {}
+  res.redirect("/admin");
+});
+
+app.post("/admin/clean-all", (req, res) => {
+  try { clearAllSubscriptions(); } catch {}
+  res.redirect("/admin");
 });
 
 // ---------- retry analyse (error recovery) ----------
