@@ -278,79 +278,113 @@ function flagsTable(review) {
 }
 
 // Scope-filtered engagement dashboard, folded into each admin tab (ADR-0010).
-function dashboardBlock(scope, learnAction) {
+// Engagement dashboard (folded into each admin tab). Per-lead scoring + bands
+// (Cold <50 / Warm 50–100 / Strong >100), engaged-leads headline metric, channel
+// breakdown, a communication-type filter, and the learn summaries (ADR-0009/0010).
+function dashboardBlock(scope, learnAction, filter = "all") {
+  const isMkt = scope === "market";
+  const base = isMkt ? "/admin/market" : "/admin/accounts";
+  const outFor = isMkt ? paths.marketOutput : paths.output;
+  const nameFor = isMkt ? marketLabel : companyName;
+
   let events = [];
-  try {
-    events = readEvents().filter((e) => (e.scope || "account") === scope);
-  } catch {
-    events = [];
+  try { events = readEvents().filter((e) => (e.scope || "account") === scope); } catch {}
+  const channels = [...new Set(events.map((e) => e.utm?.utm_source).filter(Boolean))];
+  const fev = filter === "all" ? events : events.filter((e) => (e.utm?.utm_source || "") === filter);
+
+  // Per-lead aggregation = the scoring system per company/market.
+  const byCo = {};
+  for (const e of fev) {
+    const c = e.company || "unknown";
+    (byCo[c] ||= { slug: c, score: 0, views: 0, conv: 0, sources: {} });
+    byCo[c].score += Number(e.score) || 0;
+    if (e.type === "page_view") byCo[c].views++;
+    if (e.type === "lets_talk") byCo[c].conv++;
+    const s = e.utm?.utm_content;
+    if (s) byCo[c].sources[s] = (byCo[c].sources[s] || 0) + 1;
+  }
+  const leads = Object.values(byCo)
+    .map((l) => ({ ...l, band: bandFor(l.score), topSource: Object.entries(l.sources).sort((a, b) => b[1] - a[1])[0]?.[0] || "—" }))
+    .sort((a, b) => b.score - a.score);
+
+  const engaged = leads.filter((l) => l.score >= 50).length;   // Warm+ = engaged (the headline)
+  const strong = leads.filter((l) => l.score > 100).length;
+  const warm = leads.filter((l) => l.score >= 50 && l.score <= 100).length;
+  const cold = leads.filter((l) => l.score < 50).length;
+  const conv = fev.filter((e) => e.type === "lets_talk").length;
+  const views = fev.filter((e) => e.type === "page_view").length;
+  const totalScore = fev.reduce((s, e) => s + (Number(e.score) || 0), 0);
+
+  // Channel = communication type (utm_source: email / linkedin / …).
+  const chan = {};
+  for (const e of fev) {
+    const s = e.utm?.utm_source || "(direct)";
+    (chan[s] ||= { views: 0, conv: 0, score: 0 });
+    if (e.type === "page_view") chan[s].views++;
+    if (e.type === "lets_talk") chan[s].conv++;
+    chan[s].score += Number(e.score) || 0;
   }
 
-  const total = events.reduce((sum, e) => sum + (Number(e.score) || 0), 0);
-  const band = bandFor(total);
+  const noun = isMkt ? "Market" : "Lead";
+  const filterPills = channels.length
+    ? `<div class="filter-pills"><span class="muted small">Channel:</span>
+        <a class="pill${filter === "all" ? " active" : ""}" href="${base}">All</a>
+        ${channels.map((c) => `<a class="pill${filter === c ? " active" : ""}" href="${base}?channel=${encodeURIComponent(c)}">${esc(c)}</a>`).join("")}
+      </div>`
+    : "";
 
-  let attribution = null;
-  for (let i = events.length - 1; i >= 0; i--) {
-    if (events[i].type === "lets_talk") {
-      attribution = events[i].utm?.utm_content || "(no traffic source)";
-      break;
-    }
-  }
+  const leadRows = leads
+    .map((l) => `<tr>
+      <td><strong>${esc(nameFor(l.slug))}</strong></td>
+      <td class="num">${l.views}</td>
+      <td class="num">${l.conv}</td>
+      <td class="num">${l.score}</td>
+      <td><span class="band-tag band-${l.band.toLowerCase()}">${l.band}</span></td>
+      <td>${esc(l.topSource)}</td>
+    </tr>`)
+    .join("");
 
-  const rows = events
-    .slice()
-    .reverse()
-    .map((e) => {
-      const time = e.ts ? new Date(e.ts).toLocaleString() : "";
-      const source = e.utm?.utm_content || "—";
-      return `<tr>
-        <td class="mono small">${esc(time)}</td>
-        <td><span class="evt evt-${esc(e.type)}">${esc(e.type)}</span></td>
-        <td>${esc(e.company || "—")}</td>
-        <td class="num">${esc(e.score ?? 0)}</td>
-        <td>${esc(source)}</td>
-      </tr>`;
+  const chanRows = Object.entries(chan)
+    .map(([c, v]) => `<tr><td>${esc(c)}</td><td class="num">${v.views}</td><td class="num">${v.conv}</td><td class="num">${v.score}</td></tr>`)
+    .join("");
+
+  const learnings = leads
+    .map((l) => {
+      const md = readFileSafe(path.join(outFor(l.slug), "learn-summary.md"));
+      return md ? `<details class="card learn-item"><summary><strong>${esc(nameFor(l.slug))}</strong> — learnings</summary><div class="prose small">${marked.parse(md)}</div></details>` : "";
     })
+    .filter(Boolean)
     .join("");
 
   return `<div class="panel-head" style="margin-top:2.5rem">
-    <div>
-      <p class="eyebrow">Engagement</p>
-      <h2 style="margin:0">${scope === "market" ? "Market" : "Accounts"} dashboard</h2>
-    </div>
-    <form method="post" action="${esc(learnAction)}">
-      <button type="submit" class="btn btn-secondary btn-small">Run learn</button>
-    </form>
+    <div><p class="eyebrow">Engagement</p><h2 style="margin:0">${isMkt ? "Market" : "Accounts"} dashboard</h2></div>
+    <form method="post" action="${esc(learnAction)}"><button type="submit" class="btn btn-secondary btn-small">Run learn</button></form>
   </div>
+  ${filterPills}
   <div class="stat-cards">
-    <div class="stat-card">
-      <div class="stat-big">${esc(total)}</div>
-      <div class="stat-label">Total engagement score</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-big band-${esc(band.toLowerCase())}">${esc(band)}</div>
-      <div class="stat-label">Band</div>
-    </div>
-    <div class="stat-card wide">
-      <div class="stat-big stat-text">${attribution ? esc(attribution) : "—"}</div>
-      <div class="stat-label">Attribution — winning traffic source${
-        attribution ? "" : " (no conversion yet)"
-      }</div>
-    </div>
+    <div class="stat-card hero-stat"><div class="stat-big band-warm">${engaged}</div><div class="stat-label">Engaged ${isMkt ? "markets" : "leads"} — Warm+ (&ge;50)</div></div>
+    <div class="stat-card"><div class="stat-big band-strong">${strong}</div><div class="stat-label">Strong (&gt;100) — hand to sales</div></div>
+    <div class="stat-card"><div class="stat-big">${conv}</div><div class="stat-label">"Let's talk" conversions</div></div>
+    <div class="stat-card"><div class="stat-big">${views}</div><div class="stat-label">Page views</div></div>
+    <div class="stat-card"><div class="stat-big">${totalScore}</div><div class="stat-label">Total engagement score</div></div>
   </div>
-  ${
-    events.length === 0
-      ? `<div class="card empty"><p>No ${esc(scope)} events yet.</p><p class="muted">Open a ${
-          scope === "market" ? "market" : "account"
-        } page link to record a page_view.</p></div>`
-      : `<div class="card"><h2>Events</h2>
-    <table class="data-table events">
-      <thead><tr><th>Time</th><th>Type</th><th>${
-        scope === "market" ? "Market" : "Company"
-      }</th><th>Score</th><th>Traffic source</th></tr></thead>
-      <tbody>${rows}</tbody>
-    </table></div>`
-  }`;
+  <p class="muted small">Bands — Cold &lt;50 (${cold}) · Warm 50–100 (${warm}) · Strong &gt;100 (${strong}). <strong>Engaged = Warm or Strong</strong>, the headline metric.</p>
+  ${leads.length
+    ? `<div class="card"><h2>${isMkt ? "Market" : "Lead"} scoring</h2>
+        <table class="data-table"><thead><tr><th>${noun}</th><th>Views</th><th>Conversions</th><th>Score</th><th>Band</th><th>Top source</th></tr></thead><tbody>${leadRows}</tbody></table></div>`
+    : `<div class="card empty"><p>No ${esc(scope)} engagement yet.</p><p class="muted">Open a ${isMkt ? "market" : "account"} page link to record a view.</p></div>`}
+  ${Object.keys(chan).length ? `<div class="card"><h2>By channel</h2>
+    <table class="data-table"><thead><tr><th>Channel</th><th>Views</th><th>Conversions</th><th>Score</th></tr></thead><tbody>${chanRows}</tbody></table>
+    <p class="muted small">Channel = the email link / LinkedIn post that drove the visit (utm_source).</p></div>` : ""}
+  ${learnings ? `<div class="card"><h2>Learnings</h2><p class="muted small">From the learn skill, over the captured engagement. Click to expand.</p>${learnings}</div>` : ""}`;
+}
+
+// Expandable "how this was generated" — the governing SKILL.md, as context.
+function skillContext(skillName) {
+  const md = readFileSafe(path.join(ROOT, ".claude", "skills", skillName, "SKILL.md"));
+  if (!md) return "";
+  const bodyMd = md.replace(/^---\n[\s\S]*?\n---\n?/, "");
+  return `<details class="skill-context card"><summary>How this was generated — the <code>${esc(skillName)}</code> skill</summary><div class="prose small">${marked.parse(bodyMd)}</div></details>`;
 }
 
 // ============================================================
@@ -488,8 +522,8 @@ app.get("/admin/accounts", (req, res) => {
   ${adminTabs("accounts")}
   <div class="panel-head">
     <div>
-      <p class="eyebrow">Admin console</p>
       <h1>Subscriptions</h1>
+      <p class="muted small">Webinar signup &rarr; analysis &rarr; assets &rarr; publish.</p>
     </div>
     <div class="action-row">
       ${
@@ -506,7 +540,7 @@ app.get("/admin/accounts", (req, res) => {
     <strong>Publish</strong>: manual (you press send) ·
     <strong>Learn</strong>: manual now / daily cron in production.
   </p>
-  ${dashboardBlock("account", "/admin/accounts/learn")}
+  ${dashboardBlock("account", "/admin/accounts/learn", req.query.channel || "all")}
 </section>`;
   res.send(shell({ title: "Accounts — Admin", body, refresh: true, activeNav: "admin" }));
 });
@@ -597,7 +631,8 @@ app.get("/admin/accounts/:slug", (req, res) => {
     <form method="post" action="/admin/accounts/${esc(slug)}/create-assets" class="approve-form">
       <button type="submit" class="btn btn-pill">Approve brief &amp; create assets</button>
     </form>
-    ${cadence("Trigger-based — asset generation (email + landing page) runs in the background via the claude CLI (~2–3 min).")}`
+    ${cadence("Trigger-based — asset generation (email + landing page) runs in the background via the claude CLI (~2–3 min).")}
+    ${skillContext("analyse-account")}`
         : waitingCard("Analysing the account", "Writing the Insight Brief.");
   }
   // --- subscribed / analysing: waiting for the brief
@@ -614,7 +649,7 @@ app.get("/admin/accounts/:slug", (req, res) => {
     <button type="submit" class="btn btn-small" style="background:var(--red);color:#fff">Remove this account (reset)</button>
     ${cadence("Clears the subscription, assets, and events for a clean re-test. Keeps the cached Higgsfield base.")}
   </form>`;
-  const body = `<section class="panel">${head}${panel}${learnCard(slug)}${resetControl}</section>`;
+  const body = `<section class="panel">${head}${panel}${resetControl}</section>`;
   res.send(shell({ title: `${company} — Admin`, body, refresh, activeNav: "admin" }));
 });
 
@@ -658,7 +693,8 @@ function assetReviewPanel(slug, company, emailMd, review) {
       <button type="submit" class="btn btn-secondary">Disapprove (rebuild)</button>
     </form>
   </div>
-  ${cadence("Manual gate — approving prepares the email (you press send, ADR-0002). Disapprove re-runs asset generation.")}`;
+  ${cadence("Manual gate — approving prepares the email (you press send, ADR-0002). Disapprove re-runs asset generation.")}
+  ${skillContext("asset-account")}`;
 }
 
 function publishPanel(slug, company, sub, status, hasEml) {
@@ -698,6 +734,7 @@ function publishPanel(slug, company, sub, status, hasEml) {
           : `<span class="muted small">No email.eml on disk.</span>`
       }
     </div>
+    <p class="muted small">"Open in Gmail" prefills the full email <em>copy</em>, from your logged-in Gmail (<code>thomas.cortebeeck93@gmail.com</code>). Gmail compose can't carry the inline image — for the rich version with the image, <strong>Download .eml</strong> and open it in your mail client.</p>
   </div>
   <div class="card">
     <h2>Account link</h2>
@@ -849,8 +886,8 @@ app.get("/admin/market", (req, res) => {
   ${adminTabs("market")}
   <div class="panel-head">
     <div>
-      <p class="eyebrow">Admin console</p>
       <h1>Markets</h1>
+      <p class="muted small">Sector radars from Market Intelligence &rarr; landing page + LinkedIn post.</p>
     </div>
   </div>
   ${table}
@@ -860,7 +897,7 @@ app.get("/admin/market", (req, res) => {
     <strong>Publish</strong>: manual (you post to LinkedIn) ·
     <strong>Learn</strong>: manual now / daily cron in production.
   </p>
-  ${dashboardBlock("market", "/admin/market/learn")}
+  ${dashboardBlock("market", "/admin/market/learn", req.query.channel || "all")}
 </section>`;
   res.send(shell({ title: "Market — Admin", body, refresh: true, activeNav: "admin" }));
 });
@@ -936,7 +973,8 @@ app.get("/admin/market/:slug", (req, res) => {
     <form method="post" action="/admin/market/${esc(slug)}/create-assets" class="approve-form">
       <button type="submit" class="btn btn-pill">Approve brief &amp; create assets</button>
     </form>
-    ${cadence("Trigger-based — asset generation (landing page + LinkedIn post) runs in the background via the claude CLI (~2–3 min).")}`;
+    ${cadence("Trigger-based — asset generation (landing page + LinkedIn post) runs in the background via the claude CLI (~2–3 min).")}
+    ${skillContext("analyse-market")}`;
   } else if (state === STATUS.ANALYSING) {
     panel = waitingCard(
       "Analysing the market",
@@ -960,7 +998,7 @@ app.get("/admin/market/:slug", (req, res) => {
     <button type="submit" class="btn btn-small" style="background:var(--red);color:#fff">Remove this market (reset)</button>
     ${cadence("Clears the generated assets, status, and events for a clean re-test. Keeps the cached Higgsfield base.")}
   </form>`;
-  const body = `<section class="panel">${head}${panel}${marketLearnCard(slug)}${resetControl}</section>`;
+  const body = `<section class="panel">${head}${panel}${resetControl}</section>`;
   res.send(shell({ title: `${label} — Market`, body, refresh, activeNav: "admin" }));
 });
 
@@ -1005,7 +1043,8 @@ function marketAssetReviewPanel(slug, label, postMd, review, imgTag) {
       <button type="submit" class="btn btn-secondary">Disapprove (rebuild)</button>
     </form>
   </div>
-  ${cadence("Manual gate — approving publishes the page and prepares the LinkedIn post (you post it). Disapprove returns to the brief.")}`;
+  ${cadence("Manual gate — approving publishes the page and prepares the LinkedIn post (you post it). Disapprove returns to the brief.")}
+  ${skillContext("asset-market")}`;
 }
 
 function marketPublishPanel(slug, label, postMd, imgTag) {
