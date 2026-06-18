@@ -89,6 +89,8 @@ function toMarkdown(company, data, source) {
   lines.push("");
   lines.push(`- Investigated jobs: **${(o.investigatedJobsCount || 0).toLocaleString("en-US")}**`);
   lines.push(`- Industry classification: **${o.company_industry || "—"}**`);
+  const indexUrl = `https://work-intelligence.demo.techwolf.ai/onboarding?company=${encodeURIComponent(company)}&step=1`;
+  lines.push(`- **Public Work Intelligence Index page (use THIS exact link when citing the Index):** ${indexUrl}`);
   lines.push("");
 
   lines.push("## Workforce task split (Stanford Human Agency Scale)");

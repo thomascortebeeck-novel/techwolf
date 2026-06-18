@@ -17,7 +17,7 @@
     },
     {
       "label": "View Work Intelligence profile",
-      "url": "https://app.techwolf.ai",
+      "url": "https://work-intelligence.demo.techwolf.ai/onboarding?company=Bank%20of%20America&step=1",
       "engagementScore": 25,
       "type": "secondary",
       "note": "Work Intelligence Index — scored output page for Bank of America"
@@ -53,5 +53,5 @@
     "market": "data/bank-of-america-market-intelligence.md",
     "work": "data/bank-of-america-work-intelligence.md"
   },
-  "generatedAt": "2026-06-18T07:39:55.768Z"
+  "generatedAt": "2026-06-18T08:28:56.546Z"
 }

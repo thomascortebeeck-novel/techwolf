@@ -33,7 +33,12 @@ Produces the **Insight Brief** for one account. Governed by [ADR-0001](../../../
 
 6. **Report** a one-line summary and tell the operator to review at `/analysis/<slug>` and then run `asset-account`.
 
+## Links (use exact URLs — never invent one)
+- **Work Intelligence Index** ("view the Index" / "View the Work Intelligence profile"): use the exact URL printed in Source 2 under "Public Work Intelligence Index page" — `https://work-intelligence.demo.techwolf.ai/onboarding?company=<URL-encoded company>&step=1`. Do NOT guess (never `app.techwolf.ai`).
+- **"Let's talk" CTA**: `/talk-to-us` (the contact form; 120-pt signal).
+
 ## Guardrails
 - WORK numbers must trace to Source 2 (the linter enforces this later).
 - Market figures are directional; do not present them as scored Index output.
 - Do not expose raw Market Intelligence Agent internals in any public artifact.
+- Use only the exact links above; the brief must never link to a non-existent page.

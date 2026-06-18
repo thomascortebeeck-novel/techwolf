@@ -30,7 +30,7 @@ Small but real GenAI signals: senior 2025 postings reference RAG, Vector Stores,
 ---
 
 ## Layer 2 — Work (the proof)
-*Source 2: TechWolf Work Intelligence Index — scored output, Stanford Human Agency Scale, 100,000 jobs assessed. These figures are Index output; [view the Index →](https://app.techwolf.ai).*
+*Source 2: TechWolf Work Intelligence Index — scored output, Stanford Human Agency Scale, 100,000 jobs assessed. These figures are Index output; [view the Index →](https://work-intelligence.demo.techwolf.ai/onboarding?company=Bank%20of%20America&step=1).*
 
 The Work Intelligence Index scores every role across three AI-impact layers. For Bank of America:
 
