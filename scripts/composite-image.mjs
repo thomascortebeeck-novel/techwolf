@@ -21,9 +21,14 @@ function arg(name, def = null) {
 
 const company = arg("company", "Bank of America");
 const stat = arg("stat", "36% of Bank of America's work is augmentable");
-const sub = arg("sub", "Source: TechWolf Work Intelligence Index");
+const scope = arg("scope", "account");
+const isMarket = scope === "market";
+const sub = arg("sub", isMarket ? "Source: TechWolf Market Intelligence" : "Source: TechWolf Work Intelligence Index");
+const eyebrow = arg("eyebrow", isMarket ? "MARKET INTELLIGENCE" : "WORK INTELLIGENCE INDEX");
 const slug = slugify(company);
-const basePath = arg("base", path.join(paths.output(slug), `${slug}-account-image-base.png`));
+const outDir = isMarket ? paths.marketOutput(slug) : paths.output(slug);
+const basePath = arg("base", path.join(outDir, `${slug}-${isMarket ? "market" : "account"}-image-base.png`));
+const outName = isMarket ? "market-image.png" : "account-image.png";
 
 const W = 1200, H = 675;
 const TEAL = "#62ffd8", NAVY = "#090d1f", NAVY2 = "#15192a", PURPLE = "#90a0e0";
@@ -86,22 +91,22 @@ function overlaySvg() {
     <rect x="0" y="${H-360}" width="${W}" height="360" fill="url(#scrim)"/>
     <rect x="70" y="56" width="14" height="40" fill="${TEAL}"/>
     <text x="98" y="80" fill="#ffffff" font-size="24" font-weight="700">${esc(company)}</text>
-    <text x="98" y="104" fill="${PURPLE}" font-size="14" font-weight="700" letter-spacing="2">WORK INTELLIGENCE INDEX</text>
+    <text x="98" y="104" fill="${PURPLE}" font-size="14" font-weight="700" letter-spacing="2">${esc(eyebrow)}</text>
     <text y="${baseY}" fill="#ffffff" font-size="50" font-weight="800">${tspans}</text>
     <text x="70" y="${H-46}" fill="#C7D2E0" font-size="18">${esc(sub)}</text>
   </svg>`;
 }
 
 async function main() {
-  ensureDir(paths.output(slug));
+  ensureDir(outDir);
   const hasBase = basePath && fs.existsSync(basePath);
   const base = hasBase
     ? sharp(basePath).resize(W, H, { fit: "cover" })
     : sharp(Buffer.from(backgroundSvg()));
   const png = await base.composite([{ input: Buffer.from(overlaySvg()), top: 0, left: 0 }]).png().toBuffer();
-  const out = path.join(paths.output(slug), "account-image.png");
+  const out = path.join(outDir, outName);
   fs.writeFileSync(out, png);
-  console.log(JSON.stringify({ ok: true, company, base: hasBase ? "higgsfield" : "fallback-designed", stat, wrote: `output/${slug}/account-image.png` }));
+  console.log(JSON.stringify({ ok: true, scope, company, base: hasBase ? "higgsfield" : "fallback-designed", stat, wrote: path.relative(paths.data + "/..", out).replace(/\\/g, "/") }));
 }
 
 main().catch((e) => { console.error(JSON.stringify({ ok: false, error: e.message })); process.exit(1); });

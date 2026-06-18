@@ -17,6 +17,8 @@ function arg(name, def = null) {
 
 const company = arg("company", "Bank of America");
 const model = arg("model", "nano_banana_2");
+const scope = arg("scope", "account");
+const isMarket = scope === "market";
 const slug = slugify(company);
 const prompt = arg("prompt",
   `A calm, modern enterprise data-infrastructure scene for a financial-services workforce. ` +
@@ -50,7 +52,9 @@ if (!url) {
 const res = await fetch(url);
 if (!res.ok) { console.log(JSON.stringify({ ok: false, error: `download HTTP ${res.status}` })); process.exit(1); }
 const buf = Buffer.from(await res.arrayBuffer());
-ensureDir(paths.output(slug));
-const outPath = path.join(paths.output(slug), `${slug}-account-image-base.png`);
+const outDir = isMarket ? paths.marketOutput(slug) : paths.output(slug);
+const baseName = `${slug}-${isMarket ? "market" : "account"}-image-base.png`;
+ensureDir(outDir);
+const outPath = path.join(outDir, baseName);
 fs.writeFileSync(outPath, buf);
-console.log(JSON.stringify({ ok: true, company, model, bytes: buf.length, url, wrote: `output/${slug}/${slug}-account-image-base.png` }));
+console.log(JSON.stringify({ ok: true, scope, company, model, bytes: buf.length, url, wrote: `${isMarket ? "output/market" : "output"}/${slug}/${baseName}` }));

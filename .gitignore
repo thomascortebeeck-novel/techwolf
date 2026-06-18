@@ -14,3 +14,11 @@ output/*/learn-summary.md
 output/*/*.log
 # Higgsfield base image — large, regenerable via scripts/generate-base-image.mjs
 output/*/*-account-image-base.png
+output/market/*/*-market-image-base.png
+
+# Market runtime state (ADR-0010)
+data/markets.json
+output/market/*/status.json
+output/market/*/approved.json
+output/market/*/learn-summary.md
+output/market/*/*.log

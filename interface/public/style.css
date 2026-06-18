@@ -262,6 +262,36 @@ main {
   border-color: #ddd6fb;
 }
 
+/* ---------- admin tab switcher (ADR-0010) ---------- */
+.admin-tabs {
+  display: inline-flex;
+  gap: 0.35rem;
+  padding: 0.3rem;
+  margin-bottom: 1.6rem;
+  background: var(--bg-white);
+  border: 1px solid var(--border);
+  border-radius: var(--r-pill);
+  box-shadow: var(--shadow);
+}
+.admin-tab {
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: var(--text-muted);
+  padding: 0.5rem 1.25rem;
+  border-radius: var(--r-pill);
+  transition: background 0.15s, color 0.15s;
+}
+.admin-tab:hover { color: var(--text); }
+.admin-tab.active {
+  background: var(--accent);
+  color: var(--dark);
+}
+
+/* ---------- market table ---------- */
+.market-table th:last-child,
+.market-table td:last-child { text-align: right; }
+
 /* ---------- panel / admin ---------- */
 .panel-head {
   display: flex;
@@ -281,7 +311,7 @@ main {
   border-radius: var(--r-pill);
   white-space: nowrap;
 }
-.badge-subscribed { background: #e7e8ef; color: var(--text-muted); }
+.badge-subscribed, .badge-queued { background: #e7e8ef; color: var(--text-muted); }
 .badge-analysing, .badge-assets_building { background: #fff3da; color: #9a6a00; }
 .badge-analysed, .badge-assets_ready { background: #e2ecff; color: #2a5bbf; }
 .badge-approved, .badge-published { background: #d8fff3; color: #086e54; }
