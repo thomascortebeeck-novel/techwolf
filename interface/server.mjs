@@ -374,21 +374,26 @@ app.get("/admin/:slug", (req, res) => {
       "Building the Asset Pack",
       "asset-account is writing the nurture email and the branded landing page, then running the tone-review gate."
     );
-  } else if (hasAssets && (state === STATUS.ASSETS_READY || emailMd != null)) {
-    panel = assetReviewPanel(slug, company, emailMd, review);
+  } else if (state === STATUS.ASSETS_READY) {
+    panel = hasAssets
+      ? assetReviewPanel(slug, company, emailMd, review)
+      : waitingCard("Finishing the Asset Pack", "Writing the email, landing page, and review.");
   }
-  // --- analysed: brief present
-  else if (briefMd != null && state !== STATUS.ANALYSING) {
-    panel = `<div class="card brief-card">
+  // --- analysed: show the Insight Brief to approve BEFORE any assets exist
+  else if (state === STATUS.ANALYSED) {
+    panel = briefMd != null
+      ? `<div class="card brief-card">
       <h2>Insight Brief</h2>
+      <p class="muted">The Market + Work Intelligence sources combined into one read — review, then approve to start asset creation.</p>
       <div class="prose">${marked.parse(briefMd)}</div>
     </div>
     <form method="post" action="/admin/${esc(slug)}/create-assets" class="approve-form">
-      <button type="submit" class="btn btn-pill">Approve analysis &amp; create assets</button>
+      <button type="submit" class="btn btn-pill">Approve brief &amp; create assets</button>
     </form>
-    ${cadence("Trigger-based — asset generation runs in the background via the claude CLI (~2–3 min).")}`;
+    ${cadence("Trigger-based — asset generation (email + landing page) runs in the background via the claude CLI (~2–3 min).")}`
+      : waitingCard("Analysing the account", "Writing the Insight Brief.");
   }
-  // --- analysing / waiting for brief
+  // --- subscribed / analysing: waiting for the brief
   else {
     panel = waitingCard(
       "Analysing the account",
@@ -396,7 +401,7 @@ app.get("/admin/:slug", (req, res) => {
     ) + cadence("Trigger-based — started automatically on webinar signup.");
   }
 
-  const refresh = state === STATUS.ANALYSING || state === STATUS.ASSETS_BUILDING || briefMd == null && state !== STATUS.ERROR && state !== STATUS.SUBSCRIBED;
+  const refresh = [STATUS.SUBSCRIBED, STATUS.ANALYSING, STATUS.ASSETS_BUILDING].includes(state);
   const body = `<section class="panel">${head}${panel}${learnCard(slug)}</section>`;
   res.send(shell({ title: `${company} — Admin`, body, refresh, activeNav: "admin" }));
 });
