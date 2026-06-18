@@ -1,0 +1,25 @@
+{
+  "market": "US Banking",
+  "slug": "banking",
+  "generatedAt": "2026-06-18",
+  "assets": {
+    "landingPage": "output/market/banking/landing-page.html",
+    "linkedinPost": "output/market/banking/linkedin-post.md",
+    "image": "output/market/banking/market-image.png"
+  },
+  "lintResults": {
+    "landingPage": { "errorCount": 0, "warnCount": 0, "flags": [] },
+    "linkedinPost": { "errorCount": 0, "warnCount": 0, "flags": [] }
+  },
+  "errorCount": 0,
+  "warnCount": 0,
+  "flags": [],
+  "nuanceCheck": {
+    "tone": "pass — curious, evidence-led; no scorecard framing; no company labelled as lagging",
+    "emergingSignals": "pass — RAG/Prompt Engineering/LLM flagged as emerging signal (0.05–0.26% of postings) in both assets",
+    "partialYearExcluded": "pass — no partial year label printed; all volume/trend claims capped at 2025",
+    "imageStatTrace": "pass — stat 'RAG mentions grew 449% in US banking hiring (187 → 1,360 postings)' traces directly to insight id:genai-acceleration in market-brief.json",
+    "directionalLabels": "pass — bank-level ML share comparisons labelled directional with sample-size caveat"
+  },
+  "status": "awaiting-admin-approval"
+}
