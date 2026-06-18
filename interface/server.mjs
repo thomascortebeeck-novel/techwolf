@@ -22,6 +22,7 @@ import {
 } from "../lib/subscriptions.mjs";
 import { runAnalyse, runAssets } from "../lib/orchestrator.mjs";
 import { buildEmail } from "../lib/email.mjs";
+import { runLearn } from "../lib/learn.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = process.env.PORT || 3000;
@@ -312,6 +313,12 @@ app.get("/admin", (req, res) => {
     <a class="btn btn-secondary btn-small" href="/dashboard">Dashboard &rarr;</a>
   </div>
   ${table}
+  <p class="cadence muted small" style="font-style:italic;margin-top:14px">
+    Pipeline cadence — <strong>Analysis</strong>: trigger-based (auto on signup) ·
+    <strong>Assets</strong>: trigger-based (on your click, via the claude CLI) ·
+    <strong>Publish</strong>: manual (you press send) ·
+    <strong>Learn</strong>: manual now / daily cron in production.
+  </p>
 </section>`;
   res.send(shell({ title: "Admin — techwolf", body, refresh: true, activeNav: "admin" }));
 });
@@ -378,18 +385,19 @@ app.get("/admin/:slug", (req, res) => {
     </div>
     <form method="post" action="/admin/${esc(slug)}/create-assets" class="approve-form">
       <button type="submit" class="btn btn-pill">Approve analysis &amp; create assets</button>
-    </form>`;
+    </form>
+    ${cadence("Trigger-based — asset generation runs in the background via the claude CLI (~2–3 min).")}`;
   }
   // --- analysing / waiting for brief
   else {
     panel = waitingCard(
       "Analysing the account",
       "analyse-account is fetching Work Intelligence and reading the Market Intelligence file, then writing the Insight Brief."
-    );
+    ) + cadence("Trigger-based — started automatically on webinar signup.");
   }
 
   const refresh = state === STATUS.ANALYSING || state === STATUS.ASSETS_BUILDING || briefMd == null && state !== STATUS.ERROR && state !== STATUS.SUBSCRIBED;
-  const body = `<section class="panel">${head}${panel}</section>`;
+  const body = `<section class="panel">${head}${panel}${learnCard(slug)}</section>`;
   res.send(shell({ title: `${company} — Admin`, body, refresh, activeNav: "admin" }));
 });
 
@@ -399,6 +407,28 @@ function waitingCard(message, hint) {
     <p class="waiting-msg">${esc(message)}</p>
     <p class="muted">${esc(hint)}</p>
     <p class="muted small">This page refreshes automatically.</p>
+  </div>`;
+}
+
+// Small italic note describing a job's cadence/trigger type.
+function cadence(text) {
+  return `<p class="cadence muted small" style="font-style:italic;margin-top:8px">${esc(text)}</p>`;
+}
+
+// Manual "Run learn" + the latest learn summary. Learn is manual in the demo
+// (or a daily cron in production).
+function learnCard(slug) {
+  const summary = readFileSafe(path.join(paths.output(slug), "learn-summary.md"));
+  return `<div class="card">
+    <h2>Engagement &amp; learn</h2>
+    <div class="action-row">
+      <form method="post" action="/admin/${esc(slug)}/learn">
+        <button type="submit" class="btn btn-secondary">Run learn</button>
+      </form>
+      <a class="btn btn-secondary" href="/dashboard" target="_blank" rel="noopener">Open dashboard &rarr;</a>
+    </div>
+    ${cadence("Manual trigger — or schedule scripts/learn.mjs as a daily cron job in production.")}
+    ${summary ? `<div class="prose">${marked.parse(summary)}</div>` : `<p class="muted small">No learn summary yet — run it after some engagement is captured.</p>`}
   </div>`;
 }
 
@@ -447,7 +477,8 @@ function assetReviewPanel(slug, company, emailMd, review) {
     <form method="post" action="/admin/${esc(slug)}/reject">
       <button type="submit" class="btn btn-secondary">Disapprove (rebuild)</button>
     </form>
-  </div>`;
+  </div>
+  ${cadence("Manual gate — approving prepares the email (you press send, ADR-0002). Disapprove re-runs asset generation.")}`;
 }
 
 function publishPanel(slug, company, sub, status, hasEml) {
@@ -472,6 +503,7 @@ function publishPanel(slug, company, sub, status, hasEml) {
     <strong>You press send.</strong> The engine prepares the email; a human transmits it (ADR-0002).
     Nothing is sent automatically.
   </div>
+  ${cadence("Manual job — publishing prepares the email; the AI never transmits it.")}
   <div class="card">
     <h2>Ready-to-send email</h2>
     <p class="kv"><span>To</span><code>${esc(to)}</code></p>
@@ -502,6 +534,17 @@ app.post("/admin/:slug/create-assets", (req, res) => {
     runAssets(slug, company);
   } catch {
     setStatusSafe(slug, STATUS.ERROR, { error: "Could not start asset generation.", job: "assets" });
+  }
+  res.redirect(`/admin/${slug}`);
+});
+
+// ---------- manual learn (deterministic, no AI) ----------
+app.post("/admin/:slug/learn", (req, res) => {
+  const slug = slugify(req.params.slug);
+  try {
+    runLearn(slug);
+  } catch {
+    // never crash; the cockpit just shows no summary
   }
   res.redirect(`/admin/${slug}`);
 });

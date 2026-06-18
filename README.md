@@ -34,17 +34,21 @@ npm start            # → http://localhost:3000
 6. **Click (activation).** Open the email, click the link → the **branded landing page** (`/account/bank-of-america?…utm_content=wi-score-link`). Click **Let's talk** (schedule a call). The click is captured with its traffic source.
 7. **Dashboard.** Open `/dashboard` → the conversion, the score/band, and **which email link drove it** (attribution).
 
-## Daily learn (cron)
-`scripts/learn.mjs` is the deterministic daily job — it reads the captured events and writes `output/<slug>/learn-summary.md` with the activation signal + attribution + what's working.
+## Learn (manual trigger; optional cron)
+Learn is **manual** in the demo: click **Run learn** in the admin cockpit (`/admin/<slug>`) — it reads the captured events and writes `output/<slug>/learn-summary.md` (activation signal + attribution + what's working). Deterministic, no model call. The admin shows small italic **cadence tips** per job (trigger-based / manual / cron).
 ```
-npm run learn            # run once, all accounts
+npm run learn            # same job from the CLI, all accounts
 ```
-Schedule it daily with your OS scheduler (e.g. Windows Task Scheduler running `node scripts/learn.mjs` in this folder). The richer AI version is the `learn-account` skill, run on demand.
+For production you can schedule `node scripts/learn.mjs` daily with your OS scheduler. The richer AI version is the `learn-account` skill, run on demand.
 
 ## Prep (before a live demo)
 - Run the signup once online so the Work Intelligence cache exists (`data/cache/…`), making the live run robust (ADR-0003).
 - Make sure `claude` works headlessly: `claude -p "say hi"` should return text.
-- **Optional Higgsfield base image:** generate an on-brand base (Higgsfield, your account — needs credits) and save it to `output/<slug>/<slug>-account-image-base.png`. The composite step overlays the exact stat. Without it, a designed fallback is used.
+- **Higgsfield base image (real):** sign in once with `higgsfield auth login`, then generate the on-brand base:
+  ```
+  npm run image -- --company "Bank of America"
+  ```
+  It caches `output/<slug>/<slug>-account-image-base.png` (git-ignored, regenerable); the composite step overlays the exact stat into `account-image.png`. Without a base, a designed fallback is used. (Uses the local `higgsfield` CLI + your account credits.)
 
 ## Speed
 The AI steps run on `sonnet` (~3 min analysis, ~2.5 min assets after the single-pass tuning). For snappier demos set a faster model: `CLAUDE_MODEL=haiku npm start`. Job timeout via `CLAUDE_JOB_TIMEOUT_MS`.
@@ -52,7 +56,9 @@ The AI steps run on `sonnet` (~3 min analysis, ~2.5 min assets after the single-
 ## Layout
 ```
 lib/            paths, event store, subscriptions, email builder, orchestrator (spawns claude CLI)
-scripts/        fetch-work-intelligence, lint-asset, build-email, learn, composite-image (data-in-image PNG)
+scripts/        fetch-work-intelligence, lint-asset, build-email, learn,
+                generate-base-image (Higgsfield CLI), composite-image (data-in-image PNG)
+lib/learn.mjs   shared learn logic (admin button + CLI)
 interface/      the local Node/Express app: webinar page, admin console, landing page, dashboard
 .claude/skills/ analyse / asset / publish / learn-account
 templates/      email, account-page (branded), image-brief (deferred)

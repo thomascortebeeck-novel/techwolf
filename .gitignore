@@ -10,4 +10,7 @@ data/events.jsonl
 output/*/status.json
 output/*/approved.json
 output/*/request.json
+output/*/learn-summary.md
 output/*/*.log
+# Higgsfield base image — large, regenerable via scripts/generate-base-image.mjs
+output/*/*-account-image-base.png

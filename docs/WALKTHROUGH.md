@@ -115,7 +115,7 @@ Each step: the **user story**, the **action**, the **code**, the **files**, the 
 
 ### Step 7 — DASHBOARD + DAILY LEARN
 - **User story:** *"As the operator, I see the conversion, the score/band, and which email link drove it — and a daily summary of what's working."*
-- **Code:** `GET /dashboard` reads events → total score, band, and **attribution** (the `utm_content` of the latest conversion). `scripts/learn.mjs` (daily cron) writes `output/<slug>/learn-summary.md`.
+- **Code:** `GET /dashboard` reads events → total score, band, and **attribution** (the `utm_content` of the latest conversion). **Learn is a manual trigger** — the admin cockpit's **Run learn** button (`POST /admin/<slug>/learn` → `lib/learn.mjs`) writes `output/<slug>/learn-summary.md`. Each admin job carries a small italic **cadence tip** (trigger-based / manual / cron). A daily cron is optional in production.
 - In the demo: 25 + 120 = **145 → Strong**, attribution **`wi-score-link`**.
 
 ---
@@ -141,7 +141,7 @@ Plus `data/<slug>-work-intelligence.md` + cache (step 2), `data/subscriptions.js
 `claude -p --permission-mode bypassPermissions --model sonnet --add-dir <root>` with the instruction on stdin. It writes the job's output to `<kind>.log`, and on process exit sets the status (`analysed` / `assets_ready`) — or `error` on a non-zero exit / timeout. The hard global rules (no email send, no push, no DB delete) stay enforced by the guard hook even under `bypassPermissions`. Model + timeout are overridable via `CLAUDE_MODEL` / `CLAUDE_JOB_TIMEOUT_MS`.
 
 ## 6. The data-in-image (ADR-0007)
-`asset-account` runs `scripts/composite-image.mjs` → `account-image.png`: a base visual + the **exact stat** composited locally with `sharp` (PNG so it works in both surfaces). It uses a cached **Higgsfield** base (`output/<slug>/<slug>-account-image-base.png`) if present, else a **designed on-brand fallback**. The landing page shows it; the email embeds it (cid). The Higgsfield base is optional — generate it when the workspace has credits and drop it at that path.
+`asset-account` runs `scripts/composite-image.mjs` → `account-image.png`: a base visual + the **exact stat** composited locally with `sharp` (PNG so it works in both surfaces). It uses a cached **Higgsfield** base (`output/<slug>/<slug>-account-image-base.png`) if present, else a **designed on-brand fallback**. The landing page shows it; the email embeds it (cid). The base is generated via the connected **`higgsfield` CLI** — `npm run image -- --company "X"` (`scripts/generate-base-image.mjs`); it's git-ignored and regenerable.
 
 ## 7. Deferred (coming later)
 Only the **LinkedIn post** asset is out of scope for now.

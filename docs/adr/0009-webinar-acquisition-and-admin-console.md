@@ -11,7 +11,7 @@ The interface splits into two audiences:
 
 **Publish** still **prepares** the email and a human sends it (ADR-0002 stands; the hard global rule cannot be bypassed). The recipient is the subscriber's captured email. The email links to the landing page; the page's CTA is **"Let's talk"** (schedule a call), captured with the inherited UTM.
 
-**Learn** runs on a **daily cron** over the captured events.
+**Learn** is a **manual trigger** in the admin cockpit ("Run learn") in the demo — deterministic, no model call (`lib/learn.mjs`). A daily cron is optional in production. The admin shows small italic **cadence tips** per job (trigger-based / manual / cron) so the operator sees how each step fires.
 
 ## Consequences
 - The acquisition `request.json` is replaced/augmented by a subscription record (company + email + webinar + status).
