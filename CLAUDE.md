@@ -5,9 +5,12 @@ Project folder: **`techwolf/`**. Project memory for Claude Code. Read this first
 ## What we're building
 A local, repeatable engine that turns TechWolf's intelligence data for one target account into a complete, on-brand marketing **asset pack**, to manufacture engaged accounts and feed sales. This is a marketing growth prototype for a Growth Marketeer case at TechWolf (Ghent enterprise AI; "the data layer for the AI era of work").
 
-v1 is local, from scratch, no Google Cloud, no live API. Hero account = **Bank of America** (a TechWolf pipeline target, ICP-fit). Two sources: **Market Intelligence** is a **manual file** in `/data/` you paste in (`bank-of-america-market-intelligence.md`); **Work Intelligence** is **scraped at run time by `analyse-account`** from the company's public onboarding page into `bank-of-america-work-intelligence.md` (**empty at first**; static BoA URL in the demo). The acquisition is **dynamic**: the user types a company name. See `PRD.md` for scope and `INFO.md` for full context and decisions.
+v1 is local, from scratch, no Google Cloud. **The engine is implemented and runs** (`npm start` → `http://localhost:3000`). **Two scopes, both built:** **account** (1:1) and **market** (1:many).
+- **Account sources:** **Market Intelligence** = a manual file `/data/<company>-market-intelligence.md`; **Work Intelligence** = fetched at run time by `analyse-account` from the public Work Intelligence Index **JSON API** into `/data/<company>-work-intelligence.md` (ADR-0003).
+- **Market source:** a manual Market Intelligence file only, `/data/<sector>-market-intelligence.md` (e.g. `banking-`) — **no Work Intelligence**.
+Hero account = **Bank of America**; hero market = **US Banking**. See `PRD.md` for scope, `CONTEXT.md` for language, `docs/adr/` for decisions, `docs/WALKTHROUGH.md` for the deep dive.
 
-> **Architecture is decided.** `CONTEXT.md` (the canonical language) and `docs/adr/` (the binding decisions, 0001–0009) govern the build — read them with this file. Skills and code MUST conform to the ADRs; cite the governing ADR in each skill.
+> **Architecture is decided AND implemented.** `CONTEXT.md` (the canonical language) and `docs/adr/` (the binding decisions, 0001–0010) govern the build — read them with this file. Skills and code MUST conform to the ADRs; cite the governing ADR in each skill. The app orchestrates the skills via the local `claude` CLI (ADR-0008).
 
 ## The mission: combine the three layers
 TechWolf's USP is three intelligence layers in one data layer. Every asset must tell the story across all three, framed around the **AI-transformation-readiness** use case:
@@ -33,11 +36,11 @@ Every piece of content must use **both** brand sources together — voice for th
 **Both files are mandatory inputs when producing:** (a) the **website**, (b) **custom landing pages** for potential leads (account pages), and (c) **emails** to potential leads. Voice governs copy; the design system governs colour, type, spacing, components, and assets. Never ship visual content that uses one without the other.
 
 ## Guardrails (hard rules)
-- **Human-in-the-loop gate:** nothing is final or published until a human approves what the brand-QA subagent surfaces.
-- **Directional discipline:** label thin-sample and single-digit gaps as directional; exclude partial 2026 data; never present inferred AI-impact as a scored Index output (link to the Index instead).
-- **Don't mass-scrape the Work Intelligence Index** (deliberately scrape-resistant). For per-account personalisation, `analyse-account` runs a scrape agent on **one company's own public onboarding page**, dynamic by company (static BoA URL in the demo), and writes it into the empty work file. **Cache the result** for a reliable live run. Keep proprietary internals off limits; frame it as "reads the public Work Intelligence page".
+- **Human-in-the-loop gate:** nothing publishes until a human approves. The tone/claim review is inside the `asset-*` skills — a deterministic linter (`scripts/lint-asset.mjs`) + an in-session reviewer → `review.json`; the admin approves, writing `approved.json` which `publish-*` hard-checks (ADR-0006).
+- **Directional discipline:** label thin-sample and single-digit-pp gaps as directional; exclude partial 2026 (don't print "2026" in published assets); Market figures must trace to the Source-1 file (no inference); never present inferred AI-impact as a scored Index output.
+- **Work Intelligence = the public Index JSON API, one company on demand** (ADR-0003): `analyse-account` calls only the requested company's endpoints (never enumerates the catalog) and caches so a live run can't fail. These automate/augment/human numbers ARE scored Index output — cite + link to the Index (`work-intelligence.demo.techwolf.ai/onboarding?company=<Company>&step=1`).
 - **Confidentiality:** the Market Intelligence Agent and its raw outputs are internal; never expose them in a public artifact without confirmation.
-- **No automated LinkedIn DMs:** the engine drafts, a human sends.
+- **The engine drafts; a human sends/posts.** Email is **prepared** (`.eml` + compose link) and a human presses send (ADR-0002, hook-enforced — the AI never sends email). The LinkedIn post is **prepared** and a human posts it (no LinkedIn API). No automated DMs.
 
 ## ICP (who this is for)
 Organisations with 30k+ employees, already a customer of SAP SuccessFactors or Workday, "data savvy." ~700 named accounts (US + EMEA). Buying group: CHRO and -1/-2, CLO, people-analytics leaders, Chief AI/Transformation Officers.
@@ -47,24 +50,30 @@ Skill Engine™ (registered trademark). Stanford Human Agency Scale (automatable
 
 ## Working method
 - Explore -> propose -> get approval -> generate -> review. Don't jump to code.
-- Capabilities live as skills in `.claude/skills/`, four jobs x two scopes: `analyse-account` (1:1 insight, triggered on acquisition; **company is a dynamic parameter**: reads Source 1 Market Intelligence (manual file) and **scrapes Source 2 Work Intelligence** from the per-company onboarding page into the empty work file, static BoA URL in the demo / dynamic later) / `analyse-market` (1:many trends, daily cron); `asset-account` (1:1: email + Higgsfield image, account page, ads, outreach, sales deck, AE kit) / `asset-market` (1:few: sector page, report, programmatic SEO/GEO); `publish-account` / `publish-market` (to HubSpot + channels); `learn-account` / `learn-market` (the self-learning loop: tunes skills, content plan, paid budget). **Tone-of-voice review is built into the `asset-*` skills** (no separate brand-qa). Each is a documented, reusable playbook.
-- **Acquisition (a lead captured via a form) triggers the `account` 1:1 skills**; activation (Strong > 100) triggers the sales assets. Assets ship as a behaviour-triggered sequence (form email -> the 2-source combo: Work Intelligence score + personalised Market insight -> later dynamic pages).
+- Capabilities are skills in `.claude/skills/`, **four jobs × two scopes, all built**:
+  - **account** (1:1): `analyse-account` (Market file + Work Intelligence API → `insight-brief`) · `asset-account` (nurture **email** + branded **account landing page** + **data-in-image**, UTM-tagged) · `publish-account` (prepare email; human sends) · `learn-account`.
+  - **market** (1:many): `analyse-market` (Market file only → `market-brief` of publishable insights) · `asset-market` (branded **sector landing page** + **LinkedIn post** + **data-in-image**) · `publish-market` (page live + prepare LinkedIn post; human posts) · `learn-market`.
+  The tone/claim review is built into each `asset-*` skill. The data-in-image is composited locally (Higgsfield base + exact stat, ADR-0007). Skills are usually invoked **headlessly by the app via the local `claude` CLI** (ADR-0008).
+- **Triggers:** a **webinar signup** (public page) creates a subscription and auto-fires `analyse-account` (ADR-0009); the **Market tab's "Analyse"** button fires `analyse-market`. Admin approves the brief → assets build → admin approves assets → publish. `learn-*` is a manual dashboard button (a daily cron is the later automation).
 - Human-in-the-loop now; we automate more over the 90-day arc, but the gate on public/high-stakes outputs stays.
 
-## File map (decided; see `docs/adr/`)
+## File map (implemented; see `docs/adr/` + `docs/WALKTHROUGH.md`)
 ```
 /CLAUDE.md            this file — project memory
 /CONTEXT.md           glossary — the canonical language (read with this file)
-/docs/adr/            architecture decisions that BIND the build (0001–0009)
+/docs/adr/            binding decisions (0001–0010);  /docs/WALKTHROUGH.md = deep dive
 /PRD.md               product spec
-/brand/voice.md       TechWolf voice spec
-/brand/design-system/ TechWolf visual design system (Claude Design handoff): tokens, components, ui_kits, guidelines — pair with voice.md for all content
-/data/                source 1 (manual market file) + source 2 (work file, filled by analyse-account) + cache/ + events.jsonl
-/.claude/skills/      v1 builds ACCOUNT-scope only: analyse/asset/publish/learn-account (market-scope deferred)
-/interface/           local Node app: acquisition form, analysis/review/publish views, account page, dashboard
-/templates/           asset templates (email, account page, image brief)
-/output/<account>/    generated pack: request.json, insight-brief.{md,json}, email.md, account-image.png, account-page.html, review.json, approved.json
+/brand/voice.md       voice spec   /brand/design-system/  visual system (pair BOTH for all content)
+/data/                Source-1 market files (account + sector) + Source-2 work files + cache/ + events.jsonl* + subscriptions.json* + markets.json*
+/lib/                 paths · store (events) · subscriptions · markets · orchestrator (spawns the claude CLI) · email · learn
+/scripts/             fetch-work-intelligence · lint-asset · build-email · learn · composite-image · generate-base-image
+/.claude/skills/      analyse/asset/publish/learn — for BOTH account and market scopes
+/interface/           Node/Express app: webinar signup + two-tab admin (/admin/accounts, /admin/market) + landing pages (/account/<slug>, /market/<slug>) + per-scope dashboards
+/templates/           email · account-page · sector-landing-page · linkedin-post · image-brief
+/output/<account>/    account pack: insight-brief.{md,json}, email.md/.eml, account-page.html, account-image.png, review.json, approved.json*, status.json*
+/output/market/<slug>/ market pack: market-brief.{md,json}, landing-page.html, linkedin-post.md, market-image.png, review.json, approved.json*, status.json*
 ```
+`* = runtime state, git-ignored.` Image base PNGs are git-ignored (regenerable via `generate-base-image`).
 
-## v1 constraints
-Local only. No GCP. No live API (mock with the Bank of America + peer data files in `/data/`). Build from scratch. Keep it minimal and demo-able in a 75-minute session, and able to run for a second account by swapping only the data file.
+## v1 constraints / how to run
+Local only. No GCP. Needs the local **`claude` CLI** (logged in — the app orchestrates skills through it, ADR-0008) and a **Higgsfield** account for the base image (`higgsfield auth login`; ADR-0007). `npm start` → `http://localhost:3000`; **restart after code changes**. New account = webinar signup; new market = drop a `<sector>-market-intelligence.md` in `/data/`. Speed: AI steps run on `sonnet` (~3 min analyse / ~2–3 min assets); `CLAUDE_MODEL=haiku` for faster demos.
