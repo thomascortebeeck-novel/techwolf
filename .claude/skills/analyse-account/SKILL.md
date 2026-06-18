@@ -39,6 +39,7 @@ Produces the **Insight Brief** for one account. Governed by [ADR-0001](../../../
 
 ## Guardrails
 - WORK numbers must trace to Source 2 (the linter enforces this later).
+- MARKET figures must appear in `data/<slug>-market-intelligence.md` — copy them, do not infer, round, or estimate. Label single-digit-pp peer/department gaps as directional.
 - Market figures are directional; do not present them as scored Index output.
 - Do not expose raw Market Intelligence Agent internals in any public artifact.
 - Use only the exact links above; the brief must never link to a non-existent page.
