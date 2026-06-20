@@ -1,57 +1,62 @@
 {
   "company": "Bank of America",
   "slug": "bank-of-america",
-  "headlineStat": "36.4% of Bank of America's roles are being transformed by AI, with 79.9% of the workforce holding an upskilling opportunity — and JPMorgan invests in AI/ML skills at ~5× the rate of BoA (directional).",
+  "headlineStat": "36.4% of Bank of America's 100,000 investigated roles show AI exposure — with 79.9% upskilling opportunity identified by the Work Intelligence Index.",
   "layers": {
-    "market": "BoA's 2021–2025 hiring shows a deliberate risk-first transformation: risk management +14.0pp (now 31.1% of postings), Excel −8.7pp, automation +1.5pp. JPMorgan's combined AI+ML share is ~5× BoA's (5.4% vs 1.1%, directional). BoA's compliance hiring is 6.0pp below the US FS market average (8.1% vs 14.2%, directional). GenAI signals (RAG, Vector Stores, Semantic Layers) visible in senior 2025 postings but <1% of hiring (directional). Strategy on paper: risk-heavy, automation-supported, relationship-led.",
-    "work": "TechWolf Work Intelligence Index (100,000 jobs, Stanford Human Agency Scale): 63.6% human, 36.0% augmentable, 0.4% automatable. 36.4% of roles being transformed; 79.9% upskilling opportunity. Highest-exposure roles: Market Risk Analyst (55% automatable), Fraud Analyst (50%), Data Engineer (37.5%), Quantitative Analyst (47.6% augmentable). Asset Management is 2.5pp above industry on AI impact; Risk Management 0.7pp above industry. Source: Work Intelligence Index — scored output, not inferred.",
-    "skills": "Vacancy data shows hiring intent, not workforce capability. What skills does BoA's workforce already have? Which roles are redeployable as tasks transform? Where is the 79.9% upskilling opportunity widest? Is the compliance gap a hiring problem or a capability problem? That's what Skills Intelligence maps — the gap between what the transformation plan requires and what the workforce actually has. Invisible from the outside. The reason to talk."
+    "market": {
+      "hook": "BoA is executing a risk-first transformation while JPMorgan outpaces it on AI/ML investment — a directional gap that is widening.",
+      "summary": "Risk management hiring share nearly doubled, +14pp from 17.1% to 31.1% (2021–2025). Sales skills fell 7.3pp; Excel dropped 8.7pp; automation grew +1.5pp. JPMorgan's combined AI+ML share (~5.4%) is approximately 5× BoA's (1.1%) — directional. BoA ranks 3rd among large US banks on AI+ML intensity. Compliance hiring sits ~6pp below sector average — directional.",
+      "keyStats": [
+        { "label": "Risk management hiring share", "value": "31.1%", "change": "+14pp since 2021" },
+        { "label": "Automation hiring share", "value": "3.5%", "change": "+1.5pp since 2021" },
+        { "label": "JPM vs BoA AI+ML share", "value": "5.4% vs 1.1%", "note": "directional — peer vacancy data" },
+        { "label": "BoA AI+ML rank among large US banks", "value": "3rd of 4" },
+        { "label": "Compliance gap vs sector average", "value": "~6pp below market", "note": "directional" }
+      ]
+    },
+    "work": {
+      "summary": "36.4% of 100,000 investigated roles are AI-transformed. Workforce split: 63.6% human, 36.0% augmentable, 0.4% automatable. 79.9% upskilling opportunity. Market Risk Analyst (55% automatable) and Fraud Analyst (50% automatable) are the most acute automation risks — inside BoA's heaviest-investment function.",
+      "workforce": {
+        "human": 0.636,
+        "augmentable": 0.360,
+        "automatable": 0.004,
+        "jobsTransformed": 0.364,
+        "upskillingOpportunity": 0.799,
+        "investigatedJobs": 100000
+      },
+      "topRoles": [
+        { "role": "Market Risk Analyst", "aiImpacted": 0.75, "automatable": 0.55, "augmentable": 0.20 },
+        { "role": "Fraud Analyst", "aiImpacted": 0.65, "automatable": 0.50, "augmentable": 0.15 },
+        { "role": "Quantitative Analyst", "aiImpacted": 0.666, "automatable": 0.19, "augmentable": 0.476 },
+        { "role": "Data Engineer", "aiImpacted": 0.55, "automatable": 0.375, "augmentable": 0.175 },
+        { "role": "Data Scientist", "aiImpacted": 0.475, "automatable": 0.10, "augmentable": 0.375 }
+      ],
+      "departments": [
+        { "name": "Asset Management", "company": 0.140, "industry": 0.115, "delta": "+2.5pp" },
+        { "name": "Risk Management", "company": 0.194, "industry": 0.187, "delta": "+0.7pp" },
+        { "name": "Customer Service", "company": 0.216, "industry": 0.207, "delta": "+0.9pp" },
+        { "name": "Sales", "company": 0.171, "industry": 0.208, "delta": "-3.7pp" }
+      ],
+      "indexUrl": "https://work-intelligence.demo.techwolf.ai/onboarding?company=Bank%20of%20America&step=1"
+    },
+    "skills": {
+      "summary": "The gap between role-level AI exposure and what employees actually hold in skills is invisible from public data. Skills Intelligence — mapping Work Intelligence exposure to current vs required workforce skills — requires internal data. With 36.4% of roles AI-exposed and 79.9% upskilling opportunity, the question is whether BoA knows which employees are ready and where the critical gaps are.",
+      "cta": "Does Bank of America know which of their people are ready for AI-driven role transformation — especially inside the risk functions they are most aggressively building?"
+    }
   },
   "ctas": [
     {
-      "label": "Let's talk",
-      "url": "/talk-to-us",
-      "engagementScore": 120,
-      "type": "primary",
-      "note": "Contact form submission — highest engagement signal"
+      "label": "View the Work Intelligence profile",
+      "url": "https://work-intelligence.demo.techwolf.ai/onboarding?company=Bank%20of%20America&step=1"
     },
     {
-      "label": "View Work Intelligence profile",
-      "url": "https://work-intelligence.demo.techwolf.ai/onboarding?company=Bank%20of%20America&step=1",
-      "engagementScore": 25,
-      "type": "secondary",
-      "note": "Work Intelligence Index — scored output page for Bank of America"
+      "label": "Let's talk",
+      "url": "/talk-to-us"
     }
-  ],
-  "keyStats": {
-    "workIntelligence": {
-      "humanShare": 0.636,
-      "augmentableShare": 0.360,
-      "automatableShare": 0.004,
-      "jobsTransformed": 0.364,
-      "upskilling": 0.799,
-      "jobsAssessed": 100000,
-      "source": "Index output — Stanford Human Agency Scale"
-    },
-    "marketIntelligence": {
-      "riskMgmtGain": "+14.0pp (17.1% → 31.1%)",
-      "excelDecline": "-8.7pp (15.5% → 6.8%)",
-      "automationGain": "+1.5pp (2.0% → 3.5%)",
-      "jpmAIMLGap": "JPM 5.4% vs BoA 1.1% combined AI+ML share",
-      "complianceGap": "BoA 8.1% vs market 14.2% (-6.0pp)",
-      "source": "Directional — vacancy data 2021–2025, partial 2026 excluded"
-    }
-  },
-  "personas": [
-    "VP Data Science",
-    "VP Data Engineering",
-    "Director of Digital Transformation",
-    "CHRO / CLO",
-    "Chief AI / Transformation Officer"
   ],
   "sources": {
     "market": "data/bank-of-america-market-intelligence.md",
-    "work": "data/bank-of-america-work-intelligence.md"
+    "work": "https://work-intelligence.demo.techwolf.ai/onboarding?company=Bank%20of%20America&step=1"
   },
-  "generatedAt": "2026-06-18T08:28:56.546Z"
+  "generatedAt": "2026-06-20T16:44:50.680Z"
 }

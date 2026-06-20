@@ -1,72 +1,74 @@
 # Market Brief — US Banking
-
-**Headline:** Banking's talent market is rewriting what "qualified" means — and the signal is already in the hiring data.
-
-**Source:** Market Intelligence Agent (US Financial Services, public job-posting data, 2024–2025)
-**Scope:** United States · Financial Services (NACE 64) · 2024–2025 full years
-**Sample:** 1.48M US FS postings in 2025; 1.12M in 2024
+**Slug:** banking · **Scope:** United States · Financial Services · **Source:** Market Intelligence (vacancy data, directional)
 
 ---
 
-## Standout insights
-
-### 1. RAG grew 449% in a single year — GenAI is arriving in banking hiring
-Retrieval-Augmented Generation (RAG) appeared in 187 job postings in 2024 and 1,360 in 2025 — a near-fivefold increase in twelve months. Prompt Engineering tripled (+206%); LLM mentions doubled (+122%). Every GenAI-adjacent skill accelerated in the same year. The market says "ML" and "GenAI," not "artificial intelligence."
-
-*Stat: RAG +449% YoY (187 → 1,360 mentions). Prompt Engineering +206%. LLM +122%.*
-*Flag: GenAI sub-skills run at 0.05–0.26% of all postings — emerging signal, not a dominant share yet. Label accordingly in published assets.*
-
-### 2. Excel is banking's fastest-declining skill — down 2.0pp in one year
-Excel dropped from 13.4% to 11.4% of postings in a single year — the single largest skill-share decline in the sector. Risk Management (−1.4pp), Project Management (−1.3pp), and Agile (−0.9pp) followed. The only clear gainers: Stakeholder Management (+0.4pp) and automation tooling. What is being replaced is procedural; what remains requires judgment and coordination.
-
-*Stat: Excel −2.0pp YoY (13.4% → 11.4%). Stakeholder Management +0.4pp.*
-
-### 3. Compliance is now banking's #2 skill — up 3.3pp since 2021
-Compliance grew from 10.9% of postings in 2021–22 to 14.1% in 2025, a 3.3pp structural rise that puts it second only to Risk Management across the entire sector. This is a four-year trend, not a single-year spike — regulatory expectations and operational resilience demands have quietly reshaped the hiring mix.
-
-*Stat: Compliance +3.3pp since 2021 (10.9% → 14.1%), now #2 skill in US banking.*
-
-### 4. Goldman Sachs overtook JPMorgan on ML hiring intensity in 2025
-Goldman Sachs now leads the five large US banks on ML share: 4.43% of its 2025 postings required ML skills (+1.1pp YoY), putting it ahead of JPMorgan Chase at 3.97% (stable). Goldman also grew its hiring volume 62% in a year — the fastest of any large bank. JPMorgan holds strong at high levels; Citi pivots toward automation and cloud. The competitive landscape is diverging on technical depth.
-
-*Stat: Goldman ML share 4.43% (+1.1pp YoY); JPMorgan 3.97% (stable). Goldman volume +62% YoY.*
-*Flag: Bank-level skill-share gaps are directional — sample sizes differ (Goldman 13K vs JPMorgan 51K in 2025 postings).*
-
-### 5. US banking hiring hit its highest volume on record — but growth is concentrated
-1.48M US FS job postings in 2025 surpassed even the post-pandemic surge, making it the highest-volume year on record (+33% YoY). But the expansion is uneven: three large banks grew 47–62%; two grew just 4–5%. Sector-wide expansion and within-sector divergence are running simultaneously.
-
-*Stat: 1.48M postings in 2025, +33% vs 2024 — highest on record. Goldman +62%, Citi +55%, JPMorgan +47%.*
-
-### 6. US banking runs ML at 2.7× the all-industry average — and still ranks 3rd globally
-ML penetration in US Financial Services reached 1.31% of postings in 2025, against an all-industry US average of 0.49% — 2.7× more intensive than the economy as a whole. Yet the US ranks third globally in FS ML concentration, behind India (2.21%) and Singapore (1.56%), where offshore analytics hubs have built deep technical depth. The US leads on volume; the open question is whether that translates to depth.
-
-*Stat: US FS ML 1.31% vs all-industry 0.49% (2.7×). India FS: 2.21% (#1 globally); Singapore: 1.56% (#2).*
+## Headline
+US banking is hiring at record levels — and the skills it asks for are shifting faster than most organisations realise.
 
 ---
 
-## Content hooks
+## Standout Insights
 
-| # | Format | Proposed headline | Insight |
-|---|---|---|---|
-| 1 | LinkedIn post (flagship monthly) | "RAG grew 449% in US banking job postings — GenAI is arriving in the data" | Insight 1 |
-| 2 | LinkedIn post (weekly signal) | "Excel is banking's fastest-declining skill. Here's what's replacing it." | Insight 2 |
-| 3 | Sector landing page | "The compliance surge: how banking's skill mix shifted since 2021" | Insight 3 |
-| 4 | Competitive brief (account seed) | "Goldman overtook JPMorgan on ML intensity — here's what the competitive map looks like" | Insight 4 |
-| 5 | Market-pulse post | "Banking's hiring hits an all-time high — but only 3 of 5 big banks are growing fast" | Insight 5 |
-| 6 | Global tracker / explainer | "US FS leads on ML volume. India leads on intensity. What does that mean for AI capability?" | Insight 6 |
+### 1. Record hiring volume — but only three of five large banks are growing
+US financial services posted 1.48M jobs in 2025, a 33% year-on-year increase and the highest annual volume on record — surpassing even the post-pandemic surge of 2022 (1.44M). The growth is not evenly distributed: Goldman Sachs grew 62%, Citi 55%, JPMorgan 47% — while Wells Fargo grew just 5% and Bank of America 4%.
+
+**Stat:** 1,480,296 postings in 2025 · +33% YoY · highest year on record.
+
+### 2. Excel is banking's fastest-declining skill
+Excel share fell from 13.4% to 11.4% (−2.0pp) — the single biggest year-on-year drop of any skill in the sector. The only skill gaining ground at scale is Stakeholder Management (+0.4pp). The signal: banks are replacing spreadsheet operators with coordinators who can bridge automated systems and business stakeholders.
+
+**Stat:** Excel −2.0pp (13.4% → 11.4%) · largest YoY fall in US banking · Stakeholder Management the only broad-based riser.
+
+### 3. Compliance is now banking's #2 skill — a four-year structural shift
+Compliance has risen +3.3pp since 2021–22 (from 10.9% to 14.1%), overtaking Risk Management as banking's second most in-demand skill. This is a sustained structural signal, not a single-year blip — four consecutive years of growth driven by regulatory pressure, geopolitical risk, and digital-channel expansion.
+
+**Stat:** Compliance 14.1% share (+3.3pp since 2021–22) · now #2 in banking · sustained across four years.
+
+### 4. GenAI skills more than doubled — RAG grew nearly 5× in one year _(emerging signal)_
+Every GenAI-adjacent skill at least doubled its share in 2025: RAG +449% (≈187 → 1,360 mentions), Prompt Engineering +206%, LangChain +173%, LLM +122%. No individual GenAI skill yet exceeds 0.3% of postings — these remain emerging signals at this scale — but the acceleration across 1.48M total postings is unmistakable. The market is moving from model-building to model-deployment and orchestration (MLOps +43%, Databricks +46%).
+
+**Stat:** RAG +449% YoY · LLM +122% · Prompt Engineering +206% · all GenAI sub-skills flagged as emerging signal (<0.3% share).
+
+### 5. Goldman Sachs overtook JPMorgan on ML hiring intensity
+Goldman's ML share rose to 4.43% (+1.1pp YoY), moving it to #1 among major US banks; JPMorgan holds steady at 3.97%. Across the sector, ML penetration in US financial services (1.3%) runs at 2.7× the all-industry US average (0.49%) — making banking one of the most ML-intensive sectors globally. India's financial services sector leads globally at 2.21% ML penetration, followed by Singapore (1.56%) and the US (1.31%).
+
+**Stat:** Goldman ML share 4.43% (#1, +1.1pp) · sector ML penetration 2.7× all-industry average · directional at bank level.
+
+### 6. Sales titles are the surprise breakout in banking hiring
+Account Executive postings grew +372% (8,571 in 2025 vs 1,815 in 2024). Business Development Representative, Sales Development Representative, and B2B Outside Sales Representative titles all entered the top 50 for the first time. SaaS-style commercial infrastructure — pipeline-driven, outbound-led — is arriving in banking at scale.
+
+**Stat:** Account Executive +372% · BDR and SDR titles new to top 50 · function expansion is structural, not seasonal.
 
 ---
 
-## Operator notes
+## Content Hooks
 
-**Source:** Market Intelligence Agent output for US Financial Services (public job-posting data, 2024–2025 full years). All figures are directional — derived from vacancy data, not a scored Work Intelligence Index.
+| Asset type | Hook | Insight source |
+|---|---|---|
+| Sector landing page | "What 1.5 million job postings reveal about skills in US banking" | All insights, 2024–25 data |
+| LinkedIn post | "RAG +449% in US banking in a single year: what GenAI hiring signals look like before they're obvious" | Insight 4 |
+| LinkedIn post | "Excel is falling. Stakeholder skills are rising. What banking is actually hiring for." | Insight 2 |
+| Function guide | "Compliance is now banking's #2 skill — four years of structural shift you need to plan for" | Insight 3 |
+| Competitive piece | "Goldman vs JPMorgan: who's winning the ML hiring race — and what it means for the rest of the sector" | Insight 5 |
+| Pulse post | "US banking just hit all-time hiring highs — but only 3 of 5 large banks are growing" | Insight 1 |
 
-**Partial-year exclusion applied:** The most recent partial year (136K postings, still back-filling) is excluded from all trend and volume claims in this brief. Do not print the excluded year label in any published asset.
+Primary asset for `asset-market`: **sector landing page** + **LinkedIn post** (RAG / GenAI hook).
 
-**Thin-sample / emerging-signal flags:**
-- All GenAI sub-skills (RAG, Prompt Engineering, LLM, LangChain, MLOps, Generative AI) run at 0.05–0.26% of postings. The year-on-year acceleration is real and consistent; the absolute share is small. Label as "emerging signal" in any published asset.
-- Bank-level skill-share comparisons (insight 4) are directional — sample sizes differ across institutions. Do not present as definitive rankings; frame as competitive signals.
+---
 
-**Framing guardrail:** Never present any named bank as "lagging." Use helpful-curiosity framing — e.g. "Goldman's strategy is AI-first; JPMorgan's is broad-based. Both can win, if the workforce can execute." (See voice.md for the rewrite examples.)
+## Operator Notes
 
-**Next step:** Review at `/admin/market/banking`, then run `asset-market` to generate the LinkedIn post, sector landing page, and competitive brief.
+**Sample size:** 1.48M US FS postings (2025 full year, robust); 1.12M (2024, robust); combined 2.60M across 2024–25.
+
+**Company samples (2025):** JPM 51K · Citi 51K · WF 35K · BoA 27K · GS 13K — all above 10K, statistically reliable. Bank-level skill-share gaps of <1pp are directional.
+
+**Partial year exclusion applied:** ~136K postings from 2026 were excluded from all claims in this brief (data still back-filling; not publish-safe). The string "2026" must not appear in any published asset (landing page, LinkedIn post, image).
+
+**Emerging signal flags:** All GenAI sub-skills (RAG, Prompt Engineering, LangChain, LLM, MLOps, Generative AI) run at 0.05–0.26% of postings. Directionally reliable at 1.5M total but must be labelled "emerging signal" in every published asset — not cited as definitive trends.
+
+**Directional labelling required:** Single-digit-pp bank-level comparisons (e.g., Goldman 4.43% vs JPMorgan 3.97%) are directional. Frame competitively without naming any bank as "lagging" — helpful curiosity, not a scorecard.
+
+**Source type:** Vacancy/job-posting data (Market Intelligence Agent, internal). These are inferred skill signals — not scored Work Intelligence Index outputs. Do not present them as Index data.
+
+**Confidentiality:** Raw Market Intelligence Agent outputs are internal. Only the synthesised insights above are publish-safe.

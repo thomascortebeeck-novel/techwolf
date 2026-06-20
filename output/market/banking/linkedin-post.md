@@ -2,15 +2,15 @@
 campaign: banking-radar
 ---
 
-RAG grew 449% in US banking job postings in a single year. The hiring data is telling a precise story about where the industry is placing its bets.
+RAG mentions in US banking job postings grew 449% in a single year. That's not a trend — it's a signal that's still forming.
 
-Here's what the numbers say:
+Here's what 1.48 million job postings show about where banking skills are heading:
 
-- RAG went from 187 to 1,360 postings in twelve months (+449%). Prompt Engineering tripled (+206%). LLM mentions doubled (+122%). GenAI is arriving in banking — not as hype, but as a hiring requirement. (Emerging signal: still 0.05–0.26% of all postings; the acceleration is real, the absolute share is small.)
-- Excel is banking's fastest-declining skill — down 2.0pp in one year (13.4% → 11.4%). The only clear gainer: Stakeholder Management (+0.4pp). The automation wave is showing up in what banks stop asking for.
-- Compliance is now the #2 skill in US banking. It has grown 3.3pp since 2021 (10.9% → 14.1%) — a four-year structural trend that predates the AI wave and continues alongside it.
+- **RAG +449%, Prompt Engineering +206%, LLM +122%** — every GenAI-adjacent skill at least doubled. These are emerging signals (each below 0.3% of postings), but the acceleration across 1.5M postings is hard to ignore.
+- **Compliance is now banking's #2 skill** — up +3.3pp since 2021–22, overtaking Risk Management. Four consecutive years of growth driven by regulatory pressure and digital-channel expansion.
+- **Excel fell −2.0pp** — the largest single-skill drop in the sector. The only broad-based riser is Stakeholder Management. Banks aren't hiring spreadsheet operators; they're hiring coordinators who bridge automated systems and business decisions.
 
-Hiring data can tell you what the market is moving toward. It can't tell you whether your workforce is ready to get there — that requires a different lens. That's the gap between a job-posting trend and an actual skills picture.
+What public hiring data can show is where demand is moving. What it can't show is whether the people already inside these institutions have the skills to match. That's the question worth asking.
 
 See the full US Banking Skills Radar: http://localhost:3000/market/banking?utm_source=linkedin&utm_medium=social&utm_campaign=banking-radar&utm_content=linkedin-post
 

@@ -1,101 +1,77 @@
-# Insight Brief — Bank of America
-**Generated:** 2026-06-18 | **Engine:** Account Insight Engine v1
-**Sources:** Market Intelligence (Source 1, directional) · Work Intelligence Index (Source 2, scored output)
+# Insight Brief: Bank of America
+
+**Generated:** 2026-06-20 | **Analyst review:** `/analysis/bank-of-america`
 
 ---
 
 ## Headline
-Risk-first strategy, AI-first market. Bank of America has nearly doubled its investment in risk management skills over four years — and 36% of its workforce tasks are already within reach of AI transformation.
+
+**36.4% of Bank of America's 100,000 investigated roles show AI exposure — with 79.9% upskilling opportunity identified by the TechWolf Work Intelligence Index.**
 
 ---
 
-## Layer 1 — Market (the hook)
-*Source 1: Market Intelligence — US vacancy data 2021–2025. All figures are directional from job postings.*
+## Layer 1: Market Intelligence — The Hook
 
-Bank of America's 2021→2025 hiring story is a deliberate risk-first transformation. Risk management's share of postings nearly doubled: 17.1% → 31.1% (+14.0pp) — the largest single skill shift in the dataset. Traditional tools (Excel −8.7pp) and sales (−7.3pp) are giving way to automation (+1.5pp) and stakeholder management (+1.7pp). The strategy on paper is clear: a risk-heavy, automation-supported, relationship-led operating model.
+Bank of America is executing a risk-first transformation. Between 2021 and 2025, risk management's share of BoA job postings nearly doubled — rising +14 percentage points from 17.1% to 31.1%, the single largest skill shift in its hiring data. Traditional sales skills fell 7.3pp and manual tooling (Excel) dropped 8.7pp, replaced by automation (+1.5pp) and stakeholder management (+1.7pp).
 
-Peer comparisons show a divergence worth exploring *(directional — vacancy data)*:
+The competitive signal is stark: JPMorgan's combined AI and ML hiring share (5.4%) is approximately 5× BoA's (1.1%) — a directional gap that suggests structurally different investment postures toward AI capability-building. BoA's ML share (0.9%) and explicit AI demand (0.2%) remain modest compared to JPMorgan (4.0% ML) and Citi (1.5% ML). BoA ranks 3rd among large US banks on AI+ML intensity.
 
-| Measure | Bank of America | Comparator |
-|---|---|---|
-| Combined AI + ML hiring share | 1.1% | JPMorgan: 5.4% (~5× BoA) |
-| Python hiring share | 5.1% | Citi: 9.0% (~2× BoA) |
-| Compliance hiring share | 8.1% | US FS market avg: 14.2% (−6.0pp gap) |
-| Risk management share | 31.1% | US FS market avg: 15.4% (BoA +15.7pp) |
+Two notable divergences: BoA's compliance hiring share sits approximately 6pp below the US financial services market average (directional) — running counter to the sector's broad compliance surge. And while senior technology roles referencing RAG, vector stores, and MLOps did appear in 2024–25 (a real GenAI intent signal), they represent less than 1% of total hiring.
 
-JPMorgan's strategy is AI-first; Bank of America's is risk-first. Both are defensible — they require different workforce capabilities to execute. The question isn't which is right. It's whether the workforce has the skills to deliver the plan.
-
-Small but real GenAI signals: senior 2025 postings reference RAG, Vector Stores, and Semantic Layers — generative AI infrastructure is being built in-house, quietly. *(directional — <1% of postings)*
+**What is moving:** Risk-first operating model, automation adoption, stakeholder capability. **What is lagging:** AI/ML capability-building relative to JPMorgan and Citi.
 
 ---
 
-## Layer 2 — Work (the proof)
-*Source 2: TechWolf Work Intelligence Index — scored output, Stanford Human Agency Scale, 100,000 jobs assessed. These figures are Index output; [view the Index →](https://work-intelligence.demo.techwolf.ai/onboarding?company=Bank%20of%20America&step=1).*
+## Layer 2: Work Intelligence — The Proof
 
-The Work Intelligence Index scores every role across three AI-impact layers. For Bank of America:
+*Scored output from the public TechWolf Work Intelligence Index, covering 100,000 investigated roles at Bank of America. [View the Work Intelligence profile →](https://work-intelligence.demo.techwolf.ai/onboarding?company=Bank%20of%20America&step=1)*
+
+Across Bank of America's workforce:
 
 | Layer | Share of work |
 |---|---|
 | Human | 63.6% |
-| Augmentable | 36.0% |
+| Augmentable (AI enhances human work) | 36.0% |
 | Automatable | 0.4% |
 
-**36.4% of roles are being transformed. 79.9% of the workforce has an upskilling opportunity.** AI doesn't eliminate these roles — it changes what they require.
+In aggregate: **36.4% of roles are AI-transformed**, with a **79.9% upskilling opportunity** — meaning nearly 8 in 10 employees could benefit from targeted reskilling to work effectively alongside AI.
 
-**Most AI-exposed roles (Index output):**
+**Roles with highest AI exposure (Index output):**
 
-| Role | Automatable | Augmentable | Human |
+| Role | AI-impacted | Automatable | Augmentable |
 |---|---|---|---|
-| Market Risk Analyst | 55.0% | 20.0% | 25.0% |
-| Fraud Analyst | 50.0% | 15.0% | 35.0% |
-| Data Engineer | 37.5% | 17.5% | 45.0% |
-| Quantitative Analyst | 19.0% | 47.6% | 33.3% |
-| Investment Manager | 25.0% | 0.0% | 75.0% |
+| Market Risk Analyst | 75.0% | 55.0% | 20.0% |
+| Fraud Analyst | 65.0% | 50.0% | 15.0% |
+| Quantitative Analyst | 66.6% | 19.0% | 47.6% |
+| Data Engineer | 55.0% | 37.5% | 17.5% |
+| Data Scientist | 47.5% | 10.0% | 37.5% |
 
-**Departments above industry average on AI impact:**
+**Department view (company vs industry benchmark):**
 
-| Department | BoA AI Impact | vs Industry |
-|---|---|---|
-| Asset Management | 14.0% | +2.5pp above industry |
-| Customer Service | 21.6% | +0.9pp above industry |
-| Risk Management | 19.4% | +0.7pp above industry |
+| Department | BoA AI-impact | Industry | Δ |
+|---|---|---|---|
+| Asset Management | 14.0% | 11.5% | +2.5pp |
+| Risk Management | 19.4% | 18.7% | +0.7pp |
+| Customer Service | 21.6% | 20.7% | +0.9pp |
+| Sales | 17.1% | 20.8% | −3.7pp |
 
-The most exposed roles — Market Risk Analyst and Fraud Analyst — sit inside BoA's most-invested function. High automation exposure and high strategic priority in the same place.
-
-The Quantitative Analyst profile tells a different story: 47.6% of tasks are augmentable, not automatable. AI handles the computational modelling; humans provide domain expertise, validation, and strategic direction. That's a redeployment opportunity, not a replacement.
-
----
-
-## Layer 3 — Skills (the reason to talk)
-*Skills Intelligence requires customer-level access to internal job architecture. This is what public data cannot show.*
-
-Vacancy data shows what Bank of America hires for. It doesn't show:
-
-- What the existing 200,000+ person workforce already knows
-- Which roles and skills are redeployable as tasks transform
-- Where the 79.9% upskilling opportunity is widest — and most urgent
-- Whether the compliance gap (−6.0pp vs market) is a hiring problem or a capability problem hiding in plain sight
-
-The Market Risk Analyst role is 55% automatable by task. That tells you what AI *could* handle. It doesn't tell you whether BoA's risk professionals are ready to work alongside those systems, or whether the skills exist to redeploy them as the role shifts.
-
-That readiness is invisible from the outside. It's what TechWolf's Skill Engine™ maps: the gap between what the transformation plan requires and what the workforce actually has. Not a scorecard — a starting point.
-
-**Public data shows what you hire for. It can't show what your people already know. That gap is what we map.**
+The convergence is significant: Market Risk Analyst (55% automatable) sits inside BoA's most aggressively growing function — risk management now represents 31.1% of all BoA hiring. The function BoA is most heavily investing in is also where AI will reshape the most work.
 
 ---
 
-## Next action
+## Layer 3: Skills Intelligence — The Call to Action
 
-| CTA | Signal | Engagement score |
-|---|---|---|
-| **Let's talk** → `/talk-to-us` | Contact form submission | 120 pts (primary) |
-| View the Work Intelligence profile → | Work Intelligence Index visit | 25 pts (secondary) |
+The Work Intelligence Index reveals *what* AI will do to Bank of America's roles. What it cannot reveal is whether BoA's workforce holds the skills to navigate that transition — the gap between the skill signals from vacancy data (risk management, automation, stakeholder management surging) and the skills employees actually carry today.
+
+That intersection — role-level AI exposure mapped to current workforce skills versus what those roles will require — is where TechWolf's Skills Intelligence operates. It is invisible from public data and requires internal workforce data to produce.
+
+This is the reason to talk. With 36.4% of roles AI-exposed and 79.9% upskilling opportunity identified, the question is not whether transformation is happening. The vacancy data and the Work Intelligence Index both confirm it is. The question is: does Bank of America know which employees are ready, which need upskilling, and where the critical skill gaps are — especially inside the risk functions they are most actively building?
+
+**[Let's talk →](/talk-to-us)**
 
 ---
 
-## Operator review notes
-- JPMorgan and peer gaps are **directional** (labeled). Single source, vacancy data only. Reliable sample (52K+ postings) but not scored Index output.
-- Compliance gap (−6.0pp) is **directional** — large and reliable sample, single source.
-- Work Intelligence figures (63.6% / 36.0% / 0.4%, 36.4%, 79.9%) are **scored Index output** — cite and link to the Index.
-- 2026 partial data excluded from all trend and volume claims.
-- Review this brief at `/analysis/bank-of-america` before running `asset-account`.
+## Sources
+
+- **Source 1 (Market Intelligence, directional):** `data/bank-of-america-market-intelligence.md` — vacancy-data analysis, 2021–2025, ~125,400 BoA postings. Peer comparisons are directional. Excludes partial 2026 data.
+- **Source 2 (Work Intelligence, scored Index output):** TechWolf Work Intelligence Index, fetched live 2026-06-20. 100,000 investigated roles. [View the full Index profile →](https://work-intelligence.demo.techwolf.ai/onboarding?company=Bank%20of%20America&step=1)

@@ -25,7 +25,8 @@ const scope = arg("scope", "account");
 const isMarket = scope === "market";
 const sub = arg("sub", isMarket ? "Source: TechWolf Market Intelligence" : "Source: TechWolf Work Intelligence Index");
 const eyebrow = arg("eyebrow", isMarket ? "MARKET INTELLIGENCE" : "WORK INTELLIGENCE INDEX");
-const slug = slugify(company);
+// Slug may differ from slugify(company) — market label "US Banking" → registered slug "banking".
+const slug = arg("slug", slugify(company));
 const outDir = isMarket ? paths.marketOutput(slug) : paths.output(slug);
 const basePath = arg("base", path.join(outDir, `${slug}-${isMarket ? "market" : "account"}-image-base.png`));
 const outName = isMarket ? "market-image.png" : "account-image.png";

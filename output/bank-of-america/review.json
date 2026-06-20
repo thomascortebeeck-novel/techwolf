@@ -1,0 +1,38 @@
+{
+  "company": "Bank of America",
+  "slug": "bank-of-america",
+  "generatedAt": "2026-06-20T16:50:00.000Z",
+  "errorCount": 0,
+  "warnCount": 0,
+  "scores": {
+    "tone": 88,
+    "seo": 82,
+    "channel": 85
+  },
+  "suggestions": [
+    {
+      "dimension": "Tone of voice",
+      "text": "The email's closing paragraph is long — split into two shorter paragraphs so the final 'Let's talk skills.' CTA gets its own breathing room and reads as a clear call rather than the end of a long thought."
+    },
+    {
+      "dimension": "Email",
+      "text": "The subject line ('What AI actually does to Bank of America's 100,000 roles') is accurate and curious but slightly passive — consider A/B testing a forward-leaning variant such as 'What we found in Bank of America's 100,000 roles' to lift open rate."
+    },
+    {
+      "dimension": "SEO / GEO",
+      "text": "The ogDescription uses the abbreviation 'BoA' — spell out 'Bank of America' in both og fields for consistent indexing; search engines and AI citation engines surface the full name more reliably."
+    },
+    {
+      "dimension": "SEO / GEO",
+      "text": "Add a structured FAQ schema block to the account landing page (e.g. 'What percentage of BoA roles are AI-transformed?') to improve GEO visibility in AI-generated search responses."
+    }
+  ],
+  "flags": [],
+  "selfCheck": {
+    "tone": "PASS — helpful curiosity throughout; no scorecard language; no 'you're lagging'; directional labels applied to all Source-1 market comparisons",
+    "directionalLabels": "PASS — peer vacancy comparisons (JPMorgan AI+ML share) labelled directional in both email and landing page; Source-1 market card carries explicit directional source note",
+    "noPartial2026": "PASS — no '2026' figures published in any asset",
+    "imageStatTrace": "PASS — composited stat '36% of Bank of America's work is augmentable' traces directly to Source 2 (Work Intelligence Index, augmentable: 0.360, 100,000 investigated roles)",
+    "claimBoundaries": "PASS — market-layer percentages removed from inline text or attributed to Source-1; Work Intelligence aggregate figures (36.4%, 79.9%, 63.6%/36.0%/0.4%) cited to the Index with link"
+  }
+}
